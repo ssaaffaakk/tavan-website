@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLanguage } from '../../i18n/language.jsx';
 import { requestJson, useApi } from '../../lib/api.js';
+import { adminErrorMessage } from './errorMessage.js';
 
 const input =
   'mt-1 block w-full border border-rule bg-surface px-3 py-2 font-serif text-base focus:border-accent focus:outline-none';
@@ -26,7 +27,7 @@ export default function ContentEditor({ table, fields, blank, describe, extraAct
       success?.(result);
       list.reload();
     } catch (error) {
-      setProblem(error.code === 'invalid_field' || error.code === 'slug_taken' ? error.message : t('meet.error'));
+      setProblem(adminErrorMessage(error, t));
     } finally {
       setBusy(false);
     }

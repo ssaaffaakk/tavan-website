@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { formatDate, formatDay, paragraphs, postPath } from '../src/lib/format.js';
+import { formatDate, formatDay, formatDayParts, paragraphs, postPath } from '../src/lib/format.js';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -47,5 +47,13 @@ describe('formatDay', () => {
   test('gets the weekday right across months and years', () => {
     expect(formatDay('2026-12-31', 'bs')).toBe('četvrtak, 31. decembar');
     expect(formatDay('2027-03-01', 'en')).toBe('Monday 1 March');
+  });
+});
+
+describe('formatDayParts', () => {
+  test('splits the day into weekday and date, for two-line labels', () => {
+    expect(formatDayParts('2027-01-05', 'bs')).toEqual(['utorak', '5. januar']);
+    expect(formatDayParts('2027-01-05', 'en')).toEqual(['Tuesday', '5 January']);
+    expect(formatDayParts('2026-12-31', 'bs')).toEqual(['četvrtak', '31. decembar']);
   });
 });

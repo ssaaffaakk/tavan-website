@@ -45,3 +45,14 @@ export function formatDay(isoDate, lang) {
   if (lang === 'bs') return `${BS_WEEKDAYS[date.getUTCDay()]}, ${day}. ${BS_MONTHS[month - 1]}`;
   return englishDay.format(date);
 }
+
+const englishWeekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' });
+const englishDayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+/** ["utorak", "5. januar"] / ["Tuesday", "5 January"]: formatDay as two lines, for narrow screens. */
+export function formatDayParts(isoDate, lang) {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (lang === 'bs') return [BS_WEEKDAYS[date.getUTCDay()], `${day}. ${BS_MONTHS[month - 1]}`];
+  return [englishWeekday.format(date), englishDayMonth.format(date)];
+}

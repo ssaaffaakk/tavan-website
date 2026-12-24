@@ -251,6 +251,19 @@ describe('posts', () => {
     expect(res.body.error).toMatchObject({ category: 'validation', code: 'invalid_field' });
   });
 
+  test.each([
+    [{ title_en: '  ' }, { field: 'title_en', rule: 'required', max: 200 }],
+    [{ author: 'x'.repeat(121) }, { field: 'author', rule: 'max_length', max: 120 }],
+    [{ slug: 'o tavanu' }, { field: 'slug', rule: 'slug' }],
+    [{ published_at: '2027-02-30' }, { field: 'published_at', rule: 'date' }],
+    [{ image_url: 'javascript:alert(1)' }, { field: 'image_url', rule: 'image' }],
+    [{ kind: 'poem' }, { field: 'kind', rule: 'one_of', allowed: ['text', 'news'] }],
+  ])('names the field and the rule of %o, so the page can say it in either language', async (change, details) => {
+    const cookie = await signIn();
+    const res = await request(app).post('/api/admin/posts').set('Cookie', cookie).send({ ...validPost, ...change });
+    expect(res.body.error.details).toEqual(details);
+  });
+
   test('accepts the longest allowed text in both languages, even in 3-byte characters', async () => {
     const cookie = await signIn();
     const longest = { ...validPost, body_bs: '„'.repeat(BODY_MAX), body_en: '€'.repeat(BODY_MAX) };

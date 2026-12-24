@@ -44,17 +44,19 @@ function sessionToken(req) {
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const CATEGORIES = { text: ['prose', 'poetry', 'essay'], news: ['news', 'event'] };
-const invalid = (field, rule) => validationError(`${field}: ${rule}`, 'invalid_field');
+// `rule` and `extra` let the admin page word the error in either language; `text` is the English fallback.
+const invalid = (field, rule, text, extra = {}) =>
+  validationError(`${field}: ${text}`, 'invalid_field', { field, rule, ...extra });
 
 function requiredText(body, field, max) {
   const value = typeof body[field] === 'string' ? body[field].trim() : '';
-  if (!value || value.length > max) throw invalid(field, `required, at most ${max} characters`);
+  if (!value || value.length > max) throw invalid(field, 'required', `required, at most ${max} characters`, { max });
   return value;
 }
 
 function optionalText(body, field, max) {
   if (body[field] === null || body[field] === undefined || body[field] === '') return null;
-  if (typeof body[field] !== 'string' || body[field].trim().length > max) throw invalid(field, `at most ${max} characters`);
+  if (typeof body[field] !== 'string' || body[field].trim().length > max) throw invalid(field, 'max_length', `at most ${max} characters`, { max });
   return body[field].trim() || null;
 }
 
@@ -62,19 +64,19 @@ function optionalText(body, field, max) {
 function optionalImage(body) {
   const value = optionalText(body, 'image_url', 500);
   if (value && !/^\/(?!\/)\S*$/.test(value) && !/^https:\/\/\S+$/.test(value)) {
-    throw invalid('image_url', 'a path starting with / or an https:// address');
+    throw invalid('image_url', 'image', 'a path starting with / or an https:// address');
   }
   return value;
 }
 
 function oneOf(body, field, allowed) {
-  if (!allowed.includes(body[field])) throw invalid(field, `one of ${allowed.join(', ')}`);
+  if (!allowed.includes(body[field])) throw invalid(field, 'one_of', `one of ${allowed.join(', ')}`, { allowed });
   return body[field];
 }
 
 function slugOf(body) {
   const slug = typeof body.slug === 'string' ? body.slug.trim() : '';
-  if (!SLUG.test(slug) || slug.length > 100) throw invalid('slug', 'lowercase letters, digits and single hyphens');
+  if (!SLUG.test(slug) || slug.length > 100) throw invalid('slug', 'slug', 'lowercase letters, digits and single hyphens');
   return slug;
 }
 
@@ -82,7 +84,7 @@ function dateOf(body, field) {
   const value = body[field];
   const parsed = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00:00Z`);
   if (!parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
-    throw invalid(field, 'a date as YYYY-MM-DD');
+    throw invalid(field, 'date', 'a date as YYYY-MM-DD');
   }
   return value;
 }
@@ -108,7 +110,7 @@ function readPost(body = {}) {
 
 function readProject(body = {}) {
   const order = body.sort_order ?? 0;
-  if (!Number.isInteger(order) || order < 0 || order > 9999) throw invalid('sort_order', 'a whole number from 0 to 9999');
+  if (!Number.isInteger(order) || order < 0 || order > 9999) throw invalid('sort_order', 'whole_number', 'a whole number from 0 to 9999');
   return {
     slug: slugOf(body),
     status: oneOf(body, 'status', ['ongoing', 'completed']),
