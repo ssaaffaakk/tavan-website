@@ -5,6 +5,7 @@ import { openDatabase } from './db.js';
 import { loadEnv } from './env.js';
 import { staticFrontend, viteFrontend } from './frontend.js';
 import { createMailer } from './mail.js';
+import { stripeFromKey } from './payments.js';
 import { seedDatabase } from './seed.js';
 
 loadEnv();
@@ -39,6 +40,9 @@ const mailer = createMailer({
 });
 if (!process.env.SMTP_HOST) console.log('SMTP_HOST is not set: emails are written to outbox/ instead of being sent.');
 
+const { stripe, reason: stripeOff } = stripeFromKey(process.env.STRIPE_SECRET_KEY);
+if (stripeOff) console.log(stripeOff);
+
 const db = openDatabase(process.env.DATABASE_PATH ?? 'data/tavan.db');
 if (seedDatabase(db).seeded) console.log('Empty database: starting content added.');
 
@@ -47,7 +51,7 @@ const frontend = production
   ? staticFrontend(fileURLToPath(new URL('../dist', import.meta.url)))
   : (await viteFrontend({ httpServer: server })).middlewares;
 
-server.on('request', createApp({ db, frontend, mailer, settings }));
+server.on('request', createApp({ db, frontend, mailer, stripe, settings }));
 server.listen(port, host, () => {
   console.log(`Tavan is running at http://localhost:${port}`);
 });

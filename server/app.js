@@ -2,6 +2,7 @@ import express from 'express';
 import { AppError } from '../shared/errors.js';
 import { bookingRoutes } from './routes/bookings.js';
 import { contentRoutes } from './routes/content.js';
+import { donationRoutes } from './routes/donations.js';
 import { reportRoutes } from './routes/reports.js';
 
 /**
@@ -9,7 +10,7 @@ import { reportRoutes } from './routes/reports.js';
  * Dependencies are passed in so tests can use an in-memory database and fake
  * mail or payment clients.
  */
-export function createApp({ db, frontend, clock = () => new Date(), mailer, settings }) {
+export function createApp({ db, frontend, clock = () => new Date(), mailer, stripe = null, settings }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
@@ -22,6 +23,7 @@ export function createApp({ db, frontend, clock = () => new Date(), mailer, sett
   app.use('/api', contentRoutes(db));
   app.use('/api', bookingRoutes(db, clock, { mailer, settings }));
   app.use('/api', reportRoutes(db, clock, { mailer, settings }));
+  app.use('/api', donationRoutes(db, clock, { stripe, settings }));
 
   app.use('/api', () => {
     throw new AppError('business', 'Not found', { status: 404, code: 'not_found' });
