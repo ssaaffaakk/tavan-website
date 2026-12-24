@@ -67,6 +67,8 @@ CREATE TABLE IF NOT EXISTS subscribers (
 );
 
 -- One coordinator can hold one meeting per slot; the UNIQUE constraint enforces it.
+-- A new booking is 'pending' and holds its hour until `hold_until`; the visitor confirms
+-- it through the emailed link. Older databases get the last three columns in db.js.
 CREATE TABLE IF NOT EXISTS bookings (
   id              INTEGER PRIMARY KEY,
   reference       TEXT NOT NULL UNIQUE,
@@ -78,6 +80,9 @@ CREATE TABLE IF NOT EXISTS bookings (
   interests       TEXT NOT NULL DEFAULT '[]',
   message         TEXT,
   created_at      TEXT NOT NULL,
+  status          TEXT NOT NULL DEFAULT 'confirmed' CHECK (status IN ('pending', 'confirmed')),
+  confirm_token   TEXT,
+  hold_until      TEXT,
   UNIQUE (coordinator_id, starts_at)
 );
 

@@ -1,3 +1,7 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { openDatabase } from '../server/db.js';
 import { seedDatabase } from '../server/seed.js';
@@ -54,5 +58,40 @@ describe('bookings table', () => {
     );
     insert.run('REF-1', coordinatorId);
     expect(() => insert.run('REF-2', coordinatorId)).toThrow(/UNIQUE/);
+  });
+});
+
+describe('openDatabase on a database from before email confirmation', () => {
+  const oldDatabase = () => {
+    const path = join(mkdtempSync(join(tmpdir(), 'tavan-db-')), 'old.db');
+    const old = new DatabaseSync(path);
+    old.exec(`CREATE TABLE bookings (
+      id INTEGER PRIMARY KEY, reference TEXT NOT NULL UNIQUE, coordinator_id INTEGER NOT NULL,
+      starts_at TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL,
+      lang TEXT NOT NULL CHECK (lang IN ('bs', 'en')), interests TEXT NOT NULL DEFAULT '[]',
+      message TEXT, created_at TEXT NOT NULL, UNIQUE (coordinator_id, starts_at))`);
+    old.exec(`INSERT INTO bookings (reference, coordinator_id, starts_at, name, email, lang, created_at)
+              VALUES ('TAV-OLD', 1, '2027-01-05T09:00', 'N', 'n@example.org', 'bs', '2027-01-01T10:00:00Z')`);
+    old.close();
+    return path;
+  };
+
+  test('adds the confirmation columns and keeps existing bookings as confirmed', () => {
+    const migrated = openDatabase(oldDatabase());
+    const columns = migrated.prepare('PRAGMA table_info(bookings)').all().map((c) => c.name);
+    expect(columns).toEqual(expect.arrayContaining(['status', 'confirm_token', 'hold_until']));
+    expect(migrated.prepare('SELECT reference, status, confirm_token, hold_until FROM bookings').get()).toEqual({
+      reference: 'TAV-OLD',
+      status: 'confirmed',
+      confirm_token: null,
+      hold_until: null,
+    });
+  });
+
+  test('can be opened again without changing anything', () => {
+    const path = oldDatabase();
+    openDatabase(path).close();
+    const again = openDatabase(path);
+    expect(again.prepare('SELECT COUNT(*) AS n FROM bookings').get().n).toBe(1);
   });
 });
