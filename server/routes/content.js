@@ -32,7 +32,7 @@ export function contentRoutes(db) {
   const listGroups = (lang) =>
     db
       .prepare(
-        `SELECT slug, open, name_${lang} AS name, description_${lang} AS description
+        `SELECT slug, open, name_${lang} AS name, description_${lang} AS description, image_url AS imageUrl
          FROM support_groups ORDER BY sort_order`,
       )
       .all()

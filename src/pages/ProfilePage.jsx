@@ -39,6 +39,17 @@ export default function ProfilePage({ page, children }) {
                   ))}
                 </ul>
               )}
+              {section.links?.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-accent underline underline-offset-4 hover:text-ink"
+                >
+                  {link.label} ↗
+                </a>
+              ))}
             </div>
           </Reveal>
         ))}

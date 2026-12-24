@@ -2,7 +2,9 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../server/app.js';
 import { openDatabase } from '../server/db.js';
+import { existsSync } from 'node:fs';
 import { seedDatabase } from '../server/seed.js';
+import { posts, projects, supportGroups } from '../server/seed-data.js';
 
 const TEAM_ORDER = ['coordinator', 'volunteer', 'member'];
 
@@ -32,7 +34,7 @@ describe('GET /api/home', () => {
       kind: 'text',
       category: 'poetry',
       author: 'A. H.',
-      imageUrl: null,
+      imageUrl: '/images/demo/mad-balkans-collage.jpg',
       title: 'The stairs to the attic',
       excerpt: 'A poem from the literary group. Example text.',
       publishedAt: '2026-12-10',
@@ -67,6 +69,7 @@ describe('GET /api/home', () => {
       open: false,
       name: 'Self-help groups',
       description: expect.any(String),
+      imageUrl: '/images/demo/instagram-pomazuci-drugima.jpg',
     });
   });
 
@@ -131,6 +134,37 @@ describe('GET /api/projects', () => {
     expect(body.projects[0]).not.toHaveProperty('body');
   });
 
+  test('shows the workshop photo on the Mad Balkans project', async () => {
+    const res = await request(app).get('/api/projects/mad-balkans?lang=en');
+    expect(res.body.project.imageUrl).toBe('/images/demo/mad-balkans-figures.jpg');
+  });
+
+  test('gives every featured post on the home page a picture', async () => {
+    const { featured } = (await request(app).get('/api/home?lang=en')).body;
+    expect(featured.filter((post) => !post.imageUrl).map((post) => post.slug)).toEqual([]);
+  });
+
+  test('gives every ongoing project a picture', async () => {
+    const { projects: list } = (await request(app).get('/api/projects?lang=en')).body;
+    const ongoing = list.filter((project) => project.status === 'ongoing');
+    expect(ongoing.length).toBeGreaterThan(0);
+    expect(ongoing.filter((project) => !project.imageUrl).map((project) => project.slug)).toEqual([]);
+  });
+
+  test('gives every starting post and project a picture', () => {
+    expect([...posts, ...projects].filter((item) => !item.image_url).map((item) => item.slug)).toEqual([]);
+  });
+
+  test('gives every starting support group a picture', () => {
+    expect(supportGroups.filter((group) => !group.image_url).map((group) => group.slug)).toEqual([]);
+  });
+
+  test('points every starting image at a file in public/', () => {
+    const images = [...posts, ...projects, ...supportGroups].map((item) => item.image_url).filter(Boolean);
+    expect(images.length).toBeGreaterThan(0);
+    for (const url of images) expect(existsSync(`public${url}`), url).toBe(true);
+  });
+
   test('returns one project with its body', async () => {
     const res = await request(app).get('/api/projects/mad-balkans?lang=en');
     expect(res.status).toBe(200);
@@ -165,5 +199,9 @@ describe('GET /api/groups', () => {
     const { body } = await request(app).get('/api/groups?lang=bs');
     expect(body.groups).toHaveLength(5);
     expect(body.groups[0]).toMatchObject({ slug: 'grupe-samopodrske', open: false });
+  });
+  test('returns the picture of each group, or null when it has none', async () => {
+    const { body } = await request(app).get('/api/groups?lang=en');
+    expect(body.groups.every((group) => 'imageUrl' in group)).toBe(true);
   });
 });

@@ -93,11 +93,13 @@ never the answers. Discarding them takes one click.
 Stripe Checkout (test mode). The site never sees card details.
 
 **Newsletter with double opt-in.** The visitor confirms by email, and every newsletter
-has an unsubscribe link. The signup form gives the same answer for new and existing
+has an unsubscribe link, plus a one-click unsubscribe header that mail programs show
+as their own button. The signup form gives the same answer for new and existing
 addresses, so it can't be used to check who is subscribed.
 
 **A small admin page for Tavan.** Write texts, news and projects in both languages,
-send a post to subscribers, and see upcoming meetings and shared results.
+send a post to subscribers, and see upcoming meetings and shared results. Form errors
+name the field and the rule in the page's language.
 
 </td>
 </tr>
@@ -128,7 +130,7 @@ switched off until a Stripe test key is set.
 | Page | What visitors can do |
 |---|---|
 | `/` | Read the newest texts by members, short news and ongoing projects; sign up for the newsletter |
-| `/about`, `/work`, `/partners`, `/team`, `/visit` | Learn about Tavan (text from the organisation profile) |
+| `/about`, `/work`, `/partners`, `/team`, `/visit` | Learn about Tavan (text from the organisation profile); `/visit` shows the address on a map with a link to Google Maps |
 | `/projects` | Ongoing and completed projects |
 | `/texts`, `/news` | Members' texts (prose, poetry, essays) and news |
 | `/meet` | Book one one-hour meeting with a coordinator, weekdays 9:00 to 17:00 (Sarajevo time); the booking is held for two hours until confirmed through the emailed link |
@@ -216,6 +218,8 @@ email, but the meeting links them to a booking. `outbox/` contains the same kind
 as emails.
 
 - Both folders are in `.gitignore`. Never commit them or send them around.
+- Two outside services see visitors' IP addresses: every page loads its fonts from Google
+  Fonts (`index.html`), and the map on "How to find us" is embedded from OpenStreetMap.
 - Keep backups of the database encrypted and access to the server limited to Tavan.
 - Questionnaire answers stay in the visitor's browser unless the visitor chooses to share
   them. Then the server recalculates the scores from the answers and stores only the
@@ -249,19 +253,19 @@ only on `127.0.0.1`). If a reverse proxy (nginx, Caddy, a hosting platform) sits
 
 ## Tests and CI
 
-237 tests in 17 files (`npm test`), run on every pull request and every push to `main`
+274 tests in 21 files (`npm test`), run on every pull request and every push to `main`
 together with lint and a production build ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 | Area | Tests | What they check |
 |---|---:|---|
-| Admin | 51 | Sign-in, sessions, content editing, notifications, what meetings and reports reveal |
+| Admin | 61 | Sign-in, sessions, content editing, notifications, what meetings and reports reveal, translated error messages |
 | Bookings and slots | 56 | Weekday 9–17 slots, holds and confirmation, limits, emails |
 | Questionnaires and reports | 39 | Scoring and bands for all three, sharing only to a real meeting |
-| Donations | 18 | Amounts, Stripe errors, paid and unpaid sessions, limits |
-| Newsletter | 16 | Double opt-in, expiry, unsubscribe, same answer for every address |
-| Content, profile and database | 26 | Bilingual content API, seeding, schema |
-| App, frontend, errors, mail | 18 | Body limits, private files never served, error shape, outbox |
-| Formatting, translations, header | 13 | Dates in both languages, matching dictionary keys, page heading |
+| Donations | 25 | Amounts, Stripe errors, paid and unpaid sessions, signed webhook events, limits |
+| Newsletter | 19 | Double opt-in, expiry, unsubscribe and one-click unsubscribe, same answer for every address |
+| Content, profile and database | 35 | Bilingual content API, seeding, starting images, profile links, schema and its migrations |
+| App, frontend, errors, mail | 19 | Body limits, private files never served, error shape, outbox |
+| Formatting, translations, pages | 20 | Dates in both languages, matching dictionary keys, page heading, map and its links, footer links, group pictures |
 
 Stripe and email are replaced with small fakes in tests, so the suite needs no network
 and no keys.
@@ -286,7 +290,12 @@ Every API error has the same shape: `{ "error": { "category", "code", "message",
 These are marked as placeholders on the site (tracked in issue #12):
 
 - Bank details for donations by transfer, and what donations are used for
-- Photos for texts, news and projects
+- Photos for texts, news, projects and support groups, or Tavan's approval of the demo images in
+  `public/images/demo/`: two photos from Općina Centar's report on Tavan's Mad Balkans
+  workshop (March 2025), seven members' artworks from Tavan's catalogue „Naši identiteti“
+  (2024), five photos from Tavan's Facebook page and four images from its Instagram, all
+  without participants' faces. They
+  are there for showing the site to Tavan; `server/seed-data.js` names the source of each
 - Confirmation of the emergency numbers on the questionnaire page (124 ambulance, 122
   police, 123 fire) and of any support line Tavan wants to list
 - Validated Bosnian translations of GAD-7, PHQ-9 and WEMWBS, and registration for WEMWBS

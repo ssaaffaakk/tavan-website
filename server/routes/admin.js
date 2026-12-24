@@ -189,10 +189,12 @@ export function adminRoutes(db, clock, { mailer, settings }) {
         throw error;
       }
     };
-    const one = (id) => db.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(id);
+    // SQLite stores featured as 1 or 0; send it as the true/false that `read` accepts back.
+    const shown = (row) => ('featured' in row ? { ...row, featured: row.featured === 1 } : row);
+    const one = (id) => shown(db.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(id));
 
     router.get(`/admin/${table}`, (_req, res) => {
-      res.json({ [table]: db.prepare(`SELECT * FROM ${table} ORDER BY id DESC`).all() });
+      res.json({ [table]: db.prepare(`SELECT * FROM ${table} ORDER BY id DESC`).all().map(shown) });
     });
 
     router.post(`/admin/${table}`, (req, res) => {

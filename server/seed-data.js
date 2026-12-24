@@ -65,6 +65,8 @@ export const teamMembers = [
 export const supportGroups = [
   {
     slug: 'grupe-samopodrske',
+    // Demo image: the quote card „Pomažući drugima pomažemo sebi“, from Tavan's Instagram (2026); confirm with Tavan (#12).
+    image_url: '/images/demo/instagram-pomazuci-drugima.jpg',
     open: 0,
     name_bs: 'Grupe samopodrške',
     name_en: 'Self-help groups',
@@ -75,6 +77,8 @@ export const supportGroups = [
   },
   {
     slug: 'grupa-za-porodice',
+    // Demo image: the graphic „Brinete o drugima, ali ko brine o vama?“, from Tavan's Instagram (2026); confirm with Tavan (#12).
+    image_url: '/images/demo/instagram-brinete-o-drugima.jpg',
     open: 1,
     name_bs: 'Grupa za članove porodice',
     name_en: 'Family members group',
@@ -83,6 +87,8 @@ export const supportGroups = [
   },
   {
     slug: 'knjizevna-grupa',
+    // Demo image: donated books, from Tavan's Instagram (2026); confirm with Tavan (#12).
+    image_url: '/images/demo/instagram-knjige.jpg',
     open: 1,
     name_bs: 'Književna grupa',
     name_en: 'Literary group',
@@ -91,6 +97,8 @@ export const supportGroups = [
   },
   {
     slug: 'kaligrafija',
+    // Demo image: calligraphy sheets, from Tavan's Facebook page (2026); confirm with Tavan (#12).
+    image_url: '/images/demo/facebook-pisma.jpg',
     open: 1,
     name_bs: 'Kaligrafija',
     name_en: 'Calligraphy',
@@ -99,6 +107,8 @@ export const supportGroups = [
   },
   {
     slug: 'tai-chi',
+    // Demo image: a hand in a movement exercise, cropped without faces, from Tavan's post with Balkanska Hearing Voices Mreža on Instagram (2026); confirm with Tavan (#12).
+    image_url: '/images/demo/instagram-tai-chi.jpg',
     open: 1,
     name_bs: 'Tai chi',
     name_en: 'Tai chi',
@@ -110,6 +120,8 @@ export const supportGroups = [
 export const projects = [
   {
     slug: 'balkan-recovery-college',
+    // Demo image: „Jedinstvena manifestacija“ by Nairobi Makaš Imamović, from Tavan's catalogue „Naši identiteti“ (2024); confirm with Tavan (#12).
+    image_url: '/images/demo/nasi-identiteti-jedinstvena-manifestacija.jpg',
     status: 'ongoing',
     funder: 'EU, Erasmus+',
     years: '2025–',
@@ -126,6 +138,8 @@ export const projects = [
   },
   {
     slug: 'community-mental-health-practices',
+    // Demo image: Mentalfest posters in Rijeka, from Tavan's Facebook page (2026); confirm with Tavan (#12).
+    image_url: '/images/demo/facebook-mentalfest.jpg',
     status: 'completed',
     funder: 'EU, Erasmus+',
     years: null,
@@ -142,6 +156,8 @@ export const projects = [
   },
   {
     slug: 'razvoj-suradnickog-servisa',
+    // Demo image: a slide, „Značaj podrške u oporavku“, from Tavan's Facebook page (2026); confirm with Tavan (#12).
+    image_url: '/images/demo/facebook-podrska-u-oporavku.jpg',
     status: 'completed',
     funder: 'IPD – Institut za populaciju i razvoj, Ambasada Švicarske',
     years: null,
@@ -154,6 +170,8 @@ export const projects = [
   },
   {
     slug: 'izadji-iz-svoje-kutije',
+    // Demo image: „Vremenski tok“ by Discovery, from Tavan's catalogue „Naši identiteti“ (2024); confirm with Tavan (#12).
+    image_url: '/images/demo/nasi-identiteti-vremenski-tok.jpg',
     status: 'completed',
     funder: 'ReLOaD2 – EU, UNDP, Općina Centar',
     years: null,
@@ -170,6 +188,8 @@ export const projects = [
   },
   {
     slug: 'art-of-voices',
+    // Demo image: calligraphy sheets in Glagolitic, Bosančica and Chinese, from Tavan's Facebook page (2026); confirm with Tavan (#12).
+    image_url: '/images/demo/facebook-pisma.jpg',
     status: 'completed',
     funder: 'EU, Erasmus+',
     years: null,
@@ -187,6 +207,9 @@ export const projects = [
   {
     slug: 'mad-balkans',
     status: 'completed',
+    // Demo photos from Općina Centar's report on Tavan's Mad Balkans workshop (March 2025);
+    // replace them with Tavan's own before the site goes live (#12).
+    image_url: '/images/demo/mad-balkans-figures.jpg',
     funder: 'EU, Creative Europe',
     years: null,
     title_bs: 'Mad Balkans – Transforming psychiatry through art',
@@ -207,6 +230,7 @@ export const posts = [
     kind: 'text',
     slug: 'stepenice-na-tavan',
     category: 'poetry',
+    image_url: '/images/demo/mad-balkans-collage.jpg',
     author: 'A. H.',
     featured: 1,
     published_at: '2026-12-10',
@@ -222,6 +246,8 @@ export const posts = [
   {
     kind: 'text',
     slug: 'utorak-cetiri-sata',
+    // Demo image: „Pokret“ by Alem Đapo, from Tavan's catalogue „Naši identiteti“ (2024); confirm with Tavan (#12).
+    image_url: '/images/demo/nasi-identiteti-pokret.jpg',
     category: 'prose',
     author: 'M. K.',
     featured: 1,
@@ -238,6 +264,8 @@ export const posts = [
   {
     kind: 'text',
     slug: 'glasovi-nisu-neprijatelji',
+    // Demo image: an untitled work by Nejla Đikić, from Tavan's catalogue „Naši identiteti“ (2024); confirm with Tavan (#12).
+    image_url: '/images/demo/nasi-identiteti-dikic.jpg',
     category: 'essay',
     author: 'Z. J.',
     featured: 1,
@@ -254,6 +282,8 @@ export const posts = [
   {
     kind: 'news',
     slug: 'balkan-recovery-college-prva-godina',
+    // Demo image: „Život nije dječija igra“ by an anonymous member, from Tavan's catalogue „Naši identiteti“ (2024); confirm with Tavan (#12).
+    image_url: '/images/demo/nasi-identiteti-zivot-nije-djecija-igra.jpg',
     category: 'news',
     author: null,
     featured: 1,
@@ -270,6 +300,8 @@ export const posts = [
   {
     kind: 'news',
     slug: 'vise-od-150-grupnih-susreta',
+    // Demo image: „Moj svijet“ by E. H., from Tavan's catalogue „Naši identiteti“ (2024); confirm with Tavan (#12).
+    image_url: '/images/demo/nasi-identiteti-moj-svijet.jpg',
     category: 'news',
     author: null,
     featured: 1,
@@ -286,6 +318,8 @@ export const posts = [
   {
     kind: 'news',
     slug: 'nova-grupa-za-porodice',
+    // Demo image: the graphic „Podrška u Tavanu je besplatna za sve!“, from Tavan's Facebook page (2026); confirm with Tavan (#12).
+    image_url: '/images/demo/facebook-podrska-besplatna.jpg',
     category: 'news',
     author: null,
     featured: 0,
@@ -302,6 +336,8 @@ export const posts = [
   {
     kind: 'news',
     slug: 'art-of-voices-online-kurs',
+    // Demo image: crochet work from a workshop, from Tavan's Facebook page (2026); confirm with Tavan (#12).
+    image_url: '/images/demo/facebook-heklanje.jpg',
     category: 'news',
     author: null,
     featured: 0,
@@ -317,6 +353,8 @@ export const posts = [
   {
     kind: 'news',
     slug: 'katalog-nasi-identiteti',
+    // Demo image: the catalogue cover, from Tavan's catalogue „Naši identiteti“ (2024); confirm with Tavan (#12).
+    image_url: '/images/demo/nasi-identiteti-cover.jpg',
     category: 'event',
     author: null,
     featured: 0,

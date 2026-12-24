@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS support_groups (
   name_en         TEXT NOT NULL,
   description_bs  TEXT NOT NULL,
   description_en  TEXT NOT NULL,
+  image_url       TEXT,
   sort_order      INTEGER NOT NULL DEFAULT 0
 );
 

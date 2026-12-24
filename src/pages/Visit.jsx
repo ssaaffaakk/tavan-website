@@ -1,10 +1,10 @@
 import { Link } from 'react-router';
-import Figure from '../components/Figure.jsx';
+import LocationMap, { DIRECTIONS_LINK } from '../components/LocationMap.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import { ADDRESS, EMAIL, PHONE } from '../content/contact.js';
 import { useLanguage } from '../i18n/language.jsx';
 
-/** Address, contact and the way to a first meeting. The map is a placeholder: no third-party embed. */
+/** Address, contact, the way to a first meeting, and where to find Tavan on the map. */
 export default function Visit() {
   const { t } = useLanguage();
   return (
@@ -22,6 +22,14 @@ export default function Visit() {
                 </span>
               ))}
             </address>
+            <a
+              href={DIRECTIONS_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="label mt-4 inline-block text-accent hover:underline"
+            >
+              {t('visit.directions')} ↗
+            </a>
           </section>
           <section>
             <h2 className="label border-b-2 border-ink pb-3 text-accent">{t('footer.contact')}</h2>
@@ -41,8 +49,8 @@ export default function Visit() {
             </Link>
           </section>
         </div>
-        <div className="aspect-[4/3] overflow-hidden md:aspect-auto md:min-h-[28rem]">
-          <Figure placeholder="visit.mapPlaceholder" />
+        <div className="md:min-h-[28rem]">
+          <LocationMap />
         </div>
       </div>
     </div>

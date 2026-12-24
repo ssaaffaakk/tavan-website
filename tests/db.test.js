@@ -95,3 +95,20 @@ describe('openDatabase on a database from before email confirmation', () => {
     expect(again.prepare('SELECT COUNT(*) AS n FROM bookings').get().n).toBe(1);
   });
 });
+
+describe('openDatabase on a database from before group pictures', () => {
+  test('adds image_url to support_groups and keeps existing groups', () => {
+    const path = join(mkdtempSync(join(tmpdir(), 'tavan-db-')), 'old.db');
+    const old = new DatabaseSync(path);
+    old.exec(`CREATE TABLE support_groups (
+      id INTEGER PRIMARY KEY, slug TEXT NOT NULL UNIQUE, open INTEGER NOT NULL CHECK (open IN (0, 1)),
+      name_bs TEXT NOT NULL, name_en TEXT NOT NULL, description_bs TEXT NOT NULL, description_en TEXT NOT NULL,
+      sort_order INTEGER NOT NULL DEFAULT 0)`);
+    old.exec(`INSERT INTO support_groups (slug, open, name_bs, name_en, description_bs, description_en)
+              VALUES ('tai-chi', 1, 'Tai chi', 'Tai chi', 'Opis.', 'Description.')`);
+    old.close();
+
+    const migrated = openDatabase(path);
+    expect(migrated.prepare('SELECT slug, image_url FROM support_groups').get()).toEqual({ slug: 'tai-chi', image_url: null });
+  });
+});
