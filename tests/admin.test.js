@@ -359,6 +359,16 @@ describe('bookings and reports', () => {
     expect(res.body.bookings[0]).toMatchObject({ name: 'Posjetilac Test', email: 'posjetilac@example.org' });
   });
 
+  test('names the groups a visitor is interested in, in the language asked for', async () => {
+    const id = addBooking('TAV-GROUPS', '2027-01-05T10:00');
+    db.prepare('UPDATE bookings SET interests = ? WHERE id = ?').run(JSON.stringify(['grupa-za-porodice', 'tai-chi']), id);
+    const cookie = await signIn();
+    const bs = await request(app).get('/api/admin/bookings').set('Cookie', cookie);
+    const en = await request(app).get('/api/admin/bookings?lang=en').set('Cookie', cookie);
+    expect(bs.body.bookings[0].groups).toEqual(['Grupa za članove porodice', 'Tai chi']);
+    expect(en.body.bookings[0].groups).toEqual(['Family members group', 'Tai chi']);
+  });
+
   test('lists shared reports with the meeting time and scores, but no name or email', async () => {
     const bookingId = addBooking('TAV-REPORT', '2027-01-05T11:00');
     const results = [{ id: 'gad7', total: 6, max: 21, band: 'mild', selfHarm: false }];

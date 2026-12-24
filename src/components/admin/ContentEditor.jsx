@@ -7,6 +7,21 @@ const input =
   'mt-1 block w-full border border-rule bg-surface px-3 py-2 font-serif text-base focus:border-accent focus:outline-none';
 
 /**
+ * The form with every choice still one its options allow: when a choice's options depend
+ * on another field (a post's category on its kind), changing that field picks the first one.
+ * A select whose value is not among its options shows the first option but keeps the old value.
+ */
+export function withValidChoices(fields, form) {
+  const next = { ...form };
+  for (const field of fields) {
+    if (typeof field.options !== 'function') continue;
+    const options = field.options(next);
+    if (!options.includes(next[field.name])) next[field.name] = options[0];
+  }
+  return next;
+}
+
+/**
  * List, create, edit and delete for posts or projects. `fields` describes the form:
  * single fields by `name`, and `pair` for a field written in both languages.
  */
@@ -53,7 +68,7 @@ export default function ContentEditor({ table, fields, blank, describe, extraAct
     run(() => requestJson(`/api/admin/${table}/${row.id}`, { method: 'DELETE' }), () => setNotice(t('admin.deleted')));
   }
 
-  const set = (name, value) => setForm((current) => ({ ...current, [name]: value }));
+  const set = (name, value) => setForm((current) => withValidChoices(fields, { ...current, [name]: value }));
 
   if (form) {
     return (
@@ -100,7 +115,7 @@ export default function ContentEditor({ table, fields, blank, describe, extraAct
           </p>
         )}
       </div>
-      {list.error && <p className="mt-6 font-serif">{t('meet.error')}</p>}
+      {list.error && <p className="mt-6 font-serif">{t('load.error')}</p>}
       <ul className="mt-6 divide-y divide-rule border-y border-rule">
         {(list.data?.[table] ?? []).map((row) => (
           <li key={row.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">

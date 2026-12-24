@@ -35,3 +35,24 @@ describe('API shell', () => {
     expect(res.body.error).toMatchObject({ category: 'validation', code: 'invalid_json', retryable: false });
   });
 });
+
+describe('security headers', () => {
+  const pages = createApp({
+    db: openDatabase(':memory:'),
+    frontend: (_req, res) => res.type('html').send('<!doctype html><title>Tavan</title>'),
+  });
+
+  test.each([
+    ['an API answer', app, '/api/health'],
+    ['an error', app, '/api/nothing-here'],
+    ['a page', pages, '/admin'],
+  ])('are sent with %s', async (_what, server, path) => {
+    const res = await request(server).get(path);
+    expect(res.headers).toMatchObject({
+      'x-frame-options': 'SAMEORIGIN',
+      'content-security-policy': "frame-ancestors 'self'",
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'same-origin',
+    });
+  });
+});

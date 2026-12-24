@@ -110,6 +110,8 @@ describe('POST /api/reports', () => {
     ['an unknown questionnaire', [{ id: 'nope', answers: [] }]],
     ['an incomplete questionnaire', [{ id: 'gad7', answers: [1, 1] }]],
     ['an answer out of range', [{ id: 'gad7', answers: [9, 0, 0, 0, 0, 0, 0] }]],
+    ['an empty entry', [null]],
+    ['an empty entry after a valid one', [gad7, null]],
   ])('rejects %s', async (_case, results) => {
     addBooking();
     const res = await share({ reference: 'TAV-0000BEEF', results });

@@ -94,6 +94,20 @@ describe('GET /api/bookings/slots', () => {
 });
 
 describe('POST /api/bookings', () => {
+  test('ends the hold when the meeting starts, so it cannot be confirmed once it has begun', async () => {
+    // 10:30 in Sarajevo; today's 11:00 starts in half an hour, before two hours are up.
+    const res = await book({ ...valid, startsAt: '2027-01-04T11:00' });
+    expect(res.body.booking.holdUntil).toBe('2027-01-04T10:00:00.000Z');
+    expect(sent[0].text).toContain('Termin čuvamo do 11:00.');
+
+    const token = db.prepare('SELECT confirm_token FROM bookings').get().confirm_token;
+    now = new Date('2027-01-04T10:15:00Z'); // 11:15 in Sarajevo
+    const confirm = await request(app).post('/api/bookings/confirm').send({ token });
+    expect(confirm.status).toBe(404);
+    expect(confirm.body.error.code).toBe('invalid_token');
+    expect(sent).toHaveLength(1); // no "new meeting" email to the coordinators
+  });
+
   test('holds a free slot for two hours and emails the visitor a confirmation link', async () => {
     const res = await book(valid);
     expect(res.status).toBe(201);

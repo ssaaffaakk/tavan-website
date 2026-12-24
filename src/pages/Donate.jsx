@@ -35,7 +35,7 @@ export default function Donate() {
       const { url } = await requestJson('/api/donations', { method: 'POST', body: { amount, lang } });
       window.location.assign(url); // Stripe's hosted payment page
     } catch (error) {
-      setProblem(t(PROBLEMS[error.code] ?? 'meet.error'));
+      setProblem(t(PROBLEMS[error.code] ?? 'error.general'));
       setSending(false);
     }
   }

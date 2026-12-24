@@ -6,7 +6,7 @@ import Reveal from './Reveal.jsx';
 const PROBLEMS = {
   invalid_email: 'newsletter.error.email',
   rate_limited: 'meet.rateLimited',
-  mail_failed: 'meet.mailFailed',
+  mail_failed: 'newsletter.error.mail',
 };
 
 /** The newsletter signup at the end of the home page. The answer is the same whether or not the address is subscribed. */
@@ -24,7 +24,7 @@ export default function NewsletterBand() {
     try {
       setResult(await requestJson('/api/newsletter', { method: 'POST', body: { email, lang } }));
     } catch (error) {
-      setProblem(t(PROBLEMS[error.code] ?? 'meet.error'));
+      setProblem(t(PROBLEMS[error.code] ?? 'error.general'));
     } finally {
       setSending(false);
     }

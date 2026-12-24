@@ -46,6 +46,16 @@ describe('seedDatabase', () => {
     expect(count(db, 'SELECT COUNT(*) n FROM posts')).toBe(before);
     expect(db.prepare('SELECT title_bs FROM posts WHERE id = 1').get().title_bs).toBe('Edited');
   });
+
+  test('does nothing when the admin has deleted every post', () => {
+    seedDatabase(db);
+    const team = count(db, 'SELECT COUNT(*) n FROM team_members');
+    db.exec('DELETE FROM posts');
+
+    expect(seedDatabase(db)).toEqual({ seeded: false });
+    expect(count(db, 'SELECT COUNT(*) n FROM posts')).toBe(0);
+    expect(count(db, 'SELECT COUNT(*) n FROM team_members')).toBe(team);
+  });
 });
 
 describe('bookings table', () => {

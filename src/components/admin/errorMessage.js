@@ -4,7 +4,8 @@
  */
 export function adminErrorMessage(error, t) {
   if (error.code === 'slug_taken') return t('admin.error.slug_taken');
-  if (error.code !== 'invalid_field') return t('meet.error');
+  if (error.code === 'not_signed_in') return t('admin.signedOut');
+  if (error.code !== 'invalid_field') return t('error.general');
   if (!error.details) return error.message;
 
   const { field, rule, max, allowed } = error.details;

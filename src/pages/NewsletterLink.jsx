@@ -33,7 +33,7 @@ export default function NewsletterLink({ action }) {
       )}
       {state === 'error' && (
         <p role="alert" className="mt-6 border-l-2 border-accent pl-4 font-serif text-lg">
-          {t('meet.error')}
+          {t('error.general')}
         </p>
       )}
       {state === 'done' || state === 'invalid' ? (

@@ -34,6 +34,17 @@ describe('admin error messages', () => {
 
   test('fall back to the general error for anything else', () => {
     const t = tFor('bs');
-    expect(adminErrorMessage({ code: 'transient', message: 'Database busy' }, t)).toBe(dictionary.bs['meet.error']);
+    expect(adminErrorMessage({ code: 'transient', message: 'Database busy' }, t)).toBe(
+      'Nešto nije uspjelo. Pokušajte ponovo za nekoliko trenutaka.',
+    );
+  });
+
+  test('say that the sign-in has expired, so the admin knows to sign in again', () => {
+    expect(adminErrorMessage({ code: 'not_signed_in', message: 'Please sign in.' }, tFor('bs'))).toBe(
+      'Prijava je istekla. Kopirajte tekst koji ne želite izgubiti, osvježite stranicu i prijavite se ponovo.',
+    );
+    expect(adminErrorMessage({ code: 'not_signed_in', message: 'Please sign in.' }, tFor('en'))).toBe(
+      'Your sign-in has expired. Copy any text you want to keep, reload the page and sign in again.',
+    );
   });
 });
