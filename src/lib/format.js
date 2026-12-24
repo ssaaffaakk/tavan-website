@@ -1,4 +1,4 @@
-export { formatDate, formatDay } from '../../shared/dates.js';
+export { formatDate, formatDay, formatDayParts } from '../../shared/dates.js';
 
 /** Where a post lives: texts and news have separate sections. */
 export const postPath = (post) => `/${post.kind === 'text' ? 'texts' : 'news'}/${post.slug}`;

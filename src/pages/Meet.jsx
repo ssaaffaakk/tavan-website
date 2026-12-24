@@ -2,7 +2,7 @@ import { useState } from 'react';
 import BookingSummary, { hourRange } from '../components/BookingSummary.jsx';
 import { useLanguage } from '../i18n/language.jsx';
 import { requestJson, useApi } from '../lib/api.js';
-import { formatDay } from '../lib/format.js';
+import { formatDay, formatDayParts } from '../lib/format.js';
 
 // Refusals the visitor can act on; anything else gets the general message.
 const PROBLEMS = {
@@ -74,7 +74,8 @@ export default function Meet() {
           {!slots.loading && days.length === 0 && !slots.error && (
             <p className="font-serif text-lg text-muted">{t('meet.noSlots')}</p>
           )}
-          <div className="flex flex-wrap gap-2">
+          {/* Phones: two columns, weekday above date. Wider screens: one line per day. */}
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             {days.map((date) => (
               <button
                 key={date}
@@ -84,9 +85,16 @@ export default function Meet() {
                   setDay(date);
                   setSlot(null);
                 }}
-                className="label border border-rule px-3 py-2 font-medium transition-colors hover:border-accent aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
+                className="label border border-rule px-3 py-2 text-left font-medium transition-colors hover:border-accent aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
               >
-                {formatDay(date, lang)}
+                <span className="sm:hidden">
+                  {formatDayParts(date, lang).map((part) => (
+                    <span key={part} className="block">
+                      {part}
+                    </span>
+                  ))}
+                </span>
+                <span className="hidden sm:inline">{formatDay(date, lang)}</span>
               </button>
             ))}
           </div>

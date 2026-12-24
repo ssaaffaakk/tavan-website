@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 
 /** An error from the API, carrying the server's category and retryable flag. */
 export class ApiError extends Error {
-  constructor({ category, code, message, retryable }) {
+  constructor({ category, code, message, retryable, details }) {
     super(message);
     this.category = category;
     this.code = code;
     this.retryable = retryable;
+    this.details = details;
   }
 }
 

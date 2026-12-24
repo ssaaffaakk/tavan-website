@@ -12,6 +12,7 @@ const navItem =
 export default function Header() {
   const { t } = useLanguage();
   const { pathname } = useLocation();
+  const Masthead = pathname === '/' ? 'h1' : 'div';
   const [menuOpen, setMenuOpen] = useState(false);
   const [compact, setCompact] = useState(false);
   const mastheadRef = useRef(null);
@@ -101,10 +102,13 @@ export default function Header() {
 
       <header>
         <div ref={mastheadRef} className="mx-auto flex max-w-6xl flex-col items-center px-4 pt-8 pb-5 sm:px-6">
-          <Link to="/" className="flex flex-col items-center gap-3 text-ink">
-            <Logo className="size-16 sm:size-20" />
-            <span className="font-display text-3xl tracking-[0.3em] uppercase">Tavan</span>
-          </Link>
+          {/* The home page has no page title of its own, so the masthead is its heading. */}
+          <Masthead>
+            <Link to="/" className="flex flex-col items-center gap-3 text-ink">
+              <Logo className="size-16 sm:size-20" />
+              <span className="font-display text-3xl tracking-[0.3em] uppercase">Tavan</span>
+            </Link>
+          </Masthead>
           <p className="label mt-2 text-center font-medium tracking-[0.16em] text-muted">{t('site.tagline')}</p>
         </div>
 
