@@ -3,6 +3,7 @@ import express from 'express';
 import { AppError, validationError } from '../../shared/errors.js';
 import { HOUR_MS, clientKey, recentEvents } from '../lib/limits.js';
 import { sarajevoNow } from '../lib/slots.js';
+import { languageOf } from './content.js';
 import { notifySubscribers } from './newsletter.js';
 
 const COOKIE = 'tavan_admin';
@@ -243,7 +244,8 @@ export function adminRoutes(db, clock, { mailer, settings }) {
     }
   });
 
-  router.get('/admin/bookings', (_req, res) => {
+  router.get('/admin/bookings', (req, res) => {
+    const groupName = db.prepare(`SELECT name_${languageOf(req)} AS name FROM support_groups WHERE slug = ?`);
     const bookings = db
       .prepare(
         `SELECT b.reference, b.starts_at AS startsAt, t.name AS coordinator, b.name, b.email, b.lang,
@@ -253,7 +255,10 @@ export function adminRoutes(db, clock, { mailer, settings }) {
          ORDER BY b.starts_at`,
       )
       .all(sarajevoNow(clock()).today)
-      .map((booking) => ({ ...booking, interests: JSON.parse(booking.interests) }));
+      .map(({ interests, ...booking }) => ({
+        ...booking,
+        groups: JSON.parse(interests).map((slug) => groupName.get(slug)?.name ?? slug),
+      }));
     res.json({ bookings });
   });
 

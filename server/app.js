@@ -15,6 +15,16 @@ import { reportRoutes } from './routes/reports.js';
 export function createApp({ db, frontend, clock = () => new Date(), mailer, stripe = null, settings }) {
   const app = express();
   app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    // No framing by other sites (clickjacking, e.g. on /admin); no type guessing; no page addresses sent to other sites.
+    res.set({
+      'X-Frame-Options': 'SAMEORIGIN',
+      'Content-Security-Policy': "frame-ancestors 'self'",
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'same-origin',
+    });
+    next();
+  });
   // Behind a reverse proxy, req.ip must be the visitor, or every visitor shares one set of limits.
   if (settings?.trustProxy != null) app.set('trust proxy', settings.trustProxy);
   // Admin texts may be long (BODY_MAX characters in each language, up to 3 bytes each);

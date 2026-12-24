@@ -129,7 +129,7 @@ function SignIn({ onSignedIn }) {
       onSignedIn();
     } catch (error) {
       const known = { wrong_password: 'admin.wrongPassword', rate_limited: 'meet.rateLimited', admin_unavailable: 'admin.unavailable' };
-      setProblem(t(known[error.code] ?? 'meet.error'));
+      setProblem(t(known[error.code] ?? 'error.general'));
       setSending(false);
     }
   }
@@ -170,8 +170,8 @@ function meeting(startsAt, lang) {
 
 function Bookings() {
   const { lang, t } = useLanguage();
-  const { data, error } = useApi('/api/admin/bookings');
-  if (error) return <p className="font-serif">{t('meet.error')}</p>;
+  const { data, error } = useApi(`/api/admin/bookings?lang=${lang}`);
+  if (error) return <p className="font-serif">{t('load.error')}</p>;
   if (!data) return null;
   if (!data.bookings.length) return <p className="font-serif text-lg text-muted">{t('admin.noBookings')}</p>;
   return (
@@ -186,6 +186,11 @@ function Bookings() {
             {booking.name} · <a href={`mailto:${booking.email}`} className="text-accent underline underline-offset-4">{booking.email}</a> ·{' '}
             {booking.lang.toUpperCase()}
           </p>
+          {booking.groups.length > 0 && (
+            <p className="mt-2">
+              {t('home.groups')}: {booking.groups.join(', ')}
+            </p>
+          )}
           {booking.message && <p className="mt-2 whitespace-pre-line text-muted">{booking.message}</p>}
         </li>
       ))}
@@ -196,7 +201,7 @@ function Bookings() {
 function Reports() {
   const { lang, t } = useLanguage();
   const { data, error } = useApi('/api/admin/reports');
-  if (error) return <p className="font-serif">{t('meet.error')}</p>;
+  if (error) return <p className="font-serif">{t('load.error')}</p>;
   if (!data) return null;
   if (!data.reports.length) return <p className="font-serif text-lg text-muted">{t('admin.noReports')}</p>;
   return (
@@ -214,7 +219,12 @@ function Reports() {
                 <li key={result.id}>
                   {QUESTIONNAIRES[result.id]?.name ?? result.id}: {result.total}/{result.max}
                   {result.band && ` · ${t(`admin.band.${result.band}`)}`}
-                  {result.selfHarm && <strong className="ml-2 text-accent">{t('admin.selfHarm')}</strong>}
+                  {result.selfHarm && (
+                    <>
+                      {' '}
+                      <strong className="ml-1 text-accent">{t('admin.selfHarm')}</strong>
+                    </>
+                  )}
                 </li>
               ))}
             </ul>

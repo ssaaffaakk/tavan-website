@@ -253,18 +253,18 @@ only on `127.0.0.1`). If a reverse proxy (nginx, Caddy, a hosting platform) sits
 
 ## Tests and CI
 
-274 tests in 21 files (`npm test`), run on every pull request and every push to `main`
+285 tests in 22 files (`npm test`), run on every pull request and every push to `main`
 together with lint and a production build ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 | Area | Tests | What they check |
 |---|---:|---|
-| Admin | 61 | Sign-in, sessions, content editing, notifications, what meetings and reports reveal, translated error messages |
-| Bookings and slots | 56 | Weekday 9–17 slots, holds and confirmation, limits, emails |
-| Questionnaires and reports | 39 | Scoring and bands for all three, sharing only to a real meeting |
+| Admin | 65 | Sign-in, sessions, content editing, notifications, what meetings and reports reveal, translated error messages |
+| Bookings and slots | 57 | Weekday 9–17 slots, holds and confirmation, limits, emails |
+| Questionnaires and reports | 41 | Scoring and bands for all three, sharing only to a real meeting |
 | Donations | 25 | Amounts, Stripe errors, paid and unpaid sessions, signed webhook events, limits |
 | Newsletter | 19 | Double opt-in, expiry, unsubscribe and one-click unsubscribe, same answer for every address |
-| Content, profile and database | 35 | Bilingual content API, seeding, starting images, profile links, schema and its migrations |
-| App, frontend, errors, mail | 19 | Body limits, private files never served, error shape, outbox |
+| Content, profile and database | 36 | Bilingual content API, seeding, starting images, profile links, schema and its migrations |
+| App, frontend, errors, mail | 22 | Body limits, private files never served, security headers, error shape, outbox |
 | Formatting, translations, pages | 20 | Dates in both languages, matching dictionary keys, page heading, map and its links, footer links, group pictures |
 
 Stripe and email are replaced with small fakes in tests, so the suite needs no network

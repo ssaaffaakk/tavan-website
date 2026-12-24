@@ -16,9 +16,12 @@ function insertAll(db, table, rows, extra = {}) {
 const sortOrder = (index) => ({ sort_order: index });
 const none = () => ({});
 
-/** Fills an empty database. Never touches a database that already has posts. */
+/**
+ * Fills an empty database, once. Team members tell whether it ran: the admin page can
+ * delete every post, but not the team, so an empty post list is not an empty database.
+ */
 export function seedDatabase(db) {
-  if (db.prepare('SELECT COUNT(*) AS n FROM posts').get().n > 0) return { seeded: false };
+  if (db.prepare('SELECT COUNT(*) AS n FROM team_members').get().n > 0) return { seeded: false };
   transaction(db, () => {
     insertAll(db, 'team_members', teamMembers, sortOrder);
     insertAll(db, 'support_groups', supportGroups, sortOrder);

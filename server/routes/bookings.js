@@ -3,14 +3,14 @@ import express from 'express';
 import { AppError, validationError } from '../../shared/errors.js';
 import { bookingsPausedEmail, confirmationEmail, coordinatorEmail } from '../emails.js';
 import { HOUR_MS, clientKey, recentEvents } from '../lib/limits.js';
-import { isBookableSlot, listSlots, sarajevoNow } from '../lib/slots.js';
+import { isBookableSlot, listSlots, sarajevoNow, slotStart } from '../lib/slots.js';
 import { mailErrorDetails, mailFailed } from '../mail.js';
 import { languageOf } from './content.js';
 
 /** How far ahead visitors can book, in calendar days. */
 export const BOOKING_DAYS = 21;
 
-/** How long a new booking holds its hour while the visitor confirms it by email. */
+/** How long a new booking holds its hour while the visitor confirms it by email, at most until it starts. */
 const HOLD_MS = 2 * 60 * 60 * 1000;
 
 // One plain address: no characters that address lists, groups or display names use
@@ -137,7 +137,7 @@ export function bookingRoutes(db, clock, { mailer, settings }) {
 
     const reference = `TAV-${randomBytes(4).toString('hex').toUpperCase()}`;
     const token = randomBytes(24).toString('base64url');
-    const holdUntil = new Date(now + HOLD_MS).toISOString();
+    const holdUntil = new Date(Math.min(now + HOLD_MS, slotStart(booking.startsAt).getTime())).toISOString();
     try {
       db.prepare(
         `INSERT INTO bookings (reference, coordinator_id, starts_at, name, email, lang, interests, message,

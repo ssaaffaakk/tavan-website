@@ -11,7 +11,8 @@ const ATTEMPTS_PER_HOUR = 10;
 
 /** Scores every questionnaire from its raw answers; anything else the browser sent is ignored. */
 function readResults(results) {
-  const ids = Array.isArray(results) ? results.map((result) => result?.id) : [];
+  const entries = Array.isArray(results) && results.every((result) => typeof result === 'object' && result !== null);
+  const ids = entries ? results.map((result) => result.id) : [];
   if (ids.length === 0 || ids.length > Object.keys(QUESTIONNAIRES).length || new Set(ids).size !== ids.length) {
     throw validationError('Send each questionnaire at most once', 'invalid_results');
   }

@@ -37,6 +37,14 @@ export function sarajevoNow(now = new Date()) {
   return { today: `${parts.year}-${parts.month}-${parts.day}`, nowHour: Number(parts.hour) };
 }
 
+/** The moment a slot ("YYYY-MM-DDTHH:00", Sarajevo time) starts. */
+export function slotStart(startsAt) {
+  const asIfUtc = new Date(`${startsAt}:00Z`);
+  const { today, nowHour } = sarajevoNow(asIfUtc);
+  const offset = Date.parse(`${today}T${pad(nowHour)}:00:00Z`) - asIfUtc.getTime(); // Sarajevo ahead of UTC
+  return new Date(asIfUtc.getTime() - offset);
+}
+
 /** Slots from `today` for `days` calendar days, without the ones that already started. */
 export function listSlots({ today, nowHour, days }) {
   const slots = [];

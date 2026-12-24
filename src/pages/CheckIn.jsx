@@ -11,7 +11,7 @@ const SHARE_PROBLEMS = {
   unknown_booking: 'check.share.unknown',
   already_shared: 'check.share.already',
   rate_limited: 'meet.rateLimited',
-  mail_failed: 'confirm.mailFailed',
+  mail_failed: 'error.general',
 };
 
 // Answers live only in this page's state: nothing is saved in the browser or sent anywhere
@@ -226,7 +226,7 @@ function ShareBox({ initialReference, results, onShared, onDiscard }) {
       await requestJson('/api/reports', { method: 'POST', body: { reference, results } });
       onShared();
     } catch (error) {
-      setProblem(t(SHARE_PROBLEMS[error.code] ?? 'meet.error'));
+      setProblem(t(SHARE_PROBLEMS[error.code] ?? 'error.general'));
       setSending(false);
     }
   }
