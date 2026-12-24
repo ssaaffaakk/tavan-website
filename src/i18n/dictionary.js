@@ -66,7 +66,10 @@ export const dictionary = {
     'team.member': 'Članovi zajednice',
     'visit.lead': 'Prije prvog dolaska zakažite razgovor s jednim od koordinatora.',
     'visit.hours': 'Razgovore zakazujemo radnim danom od 9 do 17 sati. Razgovor traje jedan sat.',
-    'visit.mapPlaceholder': 'Karta slijedi',
+    'visit.mapTitle': 'Karta: Tavan u ulici Mehmeda Spahe',
+    'visit.openMap': 'Otvori u Google Maps',
+    'visit.directions': 'Upute do nas',
+    'visit.mapCredit': 'Karta:',
     'meet.title': 'Zakažite razgovor',
     'meet.lead':
       'Prvi korak je jednosatni razgovor s jednim od koordinatora, radnim danom od 9 do 17 sati. Članstvo je besplatno.',
@@ -324,7 +327,10 @@ export const dictionary = {
     'team.member': 'Community members',
     'visit.lead': 'Before your first visit, book a meeting with one of the coordinators.',
     'visit.hours': 'Meetings can be booked on working days from 9:00 to 17:00. A meeting lasts one hour.',
-    'visit.mapPlaceholder': 'Map to follow',
+    'visit.mapTitle': 'Map: Tavan on Mehmeda Spahe',
+    'visit.openMap': 'Open in Google Maps',
+    'visit.directions': 'Get directions',
+    'visit.mapCredit': 'Map:',
     'meet.title': 'Book a meeting',
     'meet.lead':
       'The first step is a one-hour meeting with one of the coordinators, on a working day between 9:00 and 17:00. Membership is free.',

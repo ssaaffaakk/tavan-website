@@ -21,6 +21,9 @@ const ADDED_COLUMNS = {
     confirm_token: 'TEXT',
     hold_until: 'TEXT',
   },
+  support_groups: {
+    image_url: 'TEXT',
+  },
 };
 
 function migrate(db) {

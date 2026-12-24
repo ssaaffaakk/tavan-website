@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ADDRESS, EMAIL, PHONE } from '../content/contact.js';
+import { ADDRESS, EMAIL, FACEBOOK, INSTAGRAM, PHONE } from '../content/contact.js';
 import { useLanguage } from '../i18n/language.jsx';
 import Logo from './Logo.jsx';
 import { mainLinks, tavanLinks } from './navigation.js';
@@ -35,6 +35,12 @@ export default function Footer() {
             </a>
             <a href={`mailto:${EMAIL}`} className="block hover:text-accent">
               {EMAIL}
+            </a>
+            <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" className="block hover:text-accent">
+              Facebook ↗
+            </a>
+            <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="block hover:text-accent">
+              Instagram ↗
             </a>
           </p>
         </div>

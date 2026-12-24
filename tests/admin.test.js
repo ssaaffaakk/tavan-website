@@ -279,6 +279,19 @@ describe('posts', () => {
     expect(res.body.error.code).toBe('slug_taken');
   });
 
+  test('saving a post as it was loaded keeps it featured', async () => {
+    const cookie = await signIn();
+    const { posts } = (await request(app).get('/api/admin/posts').set('Cookie', cookie)).body;
+    const { id, ...post } = posts.find((row) => row.slug === 'vise-od-150-grupnih-susreta');
+    expect(post.featured).toBe(true);
+
+    const res = await request(app).put(`/api/admin/posts/${id}`).set('Cookie', cookie).send(post);
+    expect(res.status).toBe(200);
+    expect(res.body.post.featured).toBe(true);
+    const home = (await request(app).get('/api/home')).body;
+    expect(home.featured.map((row) => row.slug)).toContain('vise-od-150-grupnih-susreta');
+  });
+
   test('answers 404 for a post that does not exist', async () => {
     const cookie = await signIn();
     expect((await request(app).put('/api/admin/posts/9999').set('Cookie', cookie).send(validPost)).status).toBe(404);

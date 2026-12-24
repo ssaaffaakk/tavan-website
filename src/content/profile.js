@@ -84,6 +84,10 @@ export const profile = {
             'Objavili smo dvije knjige. Prva knjiga „Naš glas“ sadrži poeziju, prozu i druge umjetničke radove članova naše zajednice. Druga knjiga „Naša praksa“ pokazuje naš pristup i principe rada kroz primjere i lične priče.',
             'Kreirali smo kolekciju umjetničkih radova „Naši identiteti“ koja se sastoji od 25 djela u kombinovanoj tehnici. Veliki broj ljudi je posjetio izložbu i objavili smo printani katalog sa svim djelima. Online verzija je takođe dostupna.',
           ],
+          links: [
+            { label: 'Knjiga „Naš glas“ online', href: 'https://online.fliphtml5.com/jlagr/ftyu/' },
+            { label: 'Katalog „Naši identiteti“ online', href: 'https://online.fliphtml5.com/vmech/nqmd/' },
+          ],
         },
         {
           heading: 'Kurs „Art of Voices“',
@@ -123,6 +127,10 @@ export const profile = {
           paragraphs: [
             'We have published two books. The first, “Naš glas” (Our Voice), contains poetry, prose and other artwork by members of our community. The second, “Naša praksa” (Our Practice), shows our approach and principles through examples and personal stories.',
             'We created “Naši identiteti” (Our Identities), a collection of 25 mixed-media works. Many people visited the exhibition, and we published a printed catalogue of all the works. An online version is also available.',
+          ],
+          links: [
+            { label: 'The book “Naš glas” online', href: 'https://online.fliphtml5.com/jlagr/ftyu/' },
+            { label: 'The “Naši identiteti” catalogue online', href: 'https://online.fliphtml5.com/vmech/nqmd/' },
           ],
         },
         {
