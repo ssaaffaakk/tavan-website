@@ -1,0 +1,39 @@
+# Tavan
+
+Website of Udruženje Tavan, a psychosocial research, education and support association
+from Sarajevo. Built with React (JSX), Tailwind CSS, Express and SQLite.
+
+> **Status:** in development. Work is tracked in the GitHub issues; each feature lands
+> through its own branch and pull request.
+
+## Requirements
+
+- Node.js 24 or newer (uses the built-in `node:sqlite` module, no native build step)
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm install` | Install dependencies |
+| `npm test` | Run the unit and API tests (Vitest) |
+| `npm run lint` | Lint all JavaScript and JSX (ESLint) |
+
+Run, build and seed commands are added as those parts land.
+
+## Project layout
+
+```
+server/   Express API, SQLite schema and server-only logic
+shared/   Code used by both browser and server (questionnaire scoring, errors)
+src/      React app
+tests/    Vitest tests
+docs/     Design notes and client reference material
+```
+
+## Working on this repository
+
+- Branches follow GitHub Flow: `main` always passes tests and lint; work happens on
+  `feature/<name>` or `fix/<name>` branches merged through pull requests.
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/):
+  `feat(booking): …`, `fix(api): …`, `docs: …`, `test: …`, `chore: …`.
+- Copy `.env.example` to `.env` for local settings. Never commit `.env`.
