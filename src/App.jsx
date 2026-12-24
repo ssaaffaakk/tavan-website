@@ -5,6 +5,7 @@ import Header from './components/Header.jsx';
 import { LanguageProvider } from './i18n/language.jsx';
 import Article from './pages/Article.jsx';
 import CheckIn from './pages/CheckIn.jsx';
+import Admin from './pages/Admin.jsx';
 import ConfirmMeeting from './pages/ConfirmMeeting.jsx';
 import Donate from './pages/Donate.jsx';
 import DonateThanks from './pages/DonateThanks.jsx';
@@ -51,6 +52,7 @@ function Layout() {
           <Route path="/texts/:slug" element={<Article />} />
           <Route path="/news" element={<PostList kind="news" />} />
           <Route path="/news/:slug" element={<Article />} />
+          <Route path="/admin" element={<Admin />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

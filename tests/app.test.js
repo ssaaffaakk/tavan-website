@@ -6,6 +6,12 @@ import { openDatabase } from '../server/db.js';
 const app = createApp({ db: openDatabase(':memory:') });
 
 describe('API shell', () => {
+  test('refuses request bodies over 100 kB outside the admin API', async () => {
+    const res = await request(app).post('/api/newsletter').send({ email: 'x'.repeat(150 * 1024) });
+    expect(res.status).toBe(413);
+    expect(res.body.error.code).toBe('too_large');
+  });
+
   test('reports health', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);

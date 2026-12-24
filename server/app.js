@@ -1,5 +1,6 @@
 import express from 'express';
 import { AppError } from '../shared/errors.js';
+import { adminRoutes } from './routes/admin.js';
 import { bookingRoutes } from './routes/bookings.js';
 import { contentRoutes } from './routes/content.js';
 import { donationRoutes } from './routes/donations.js';
@@ -14,6 +15,11 @@ import { reportRoutes } from './routes/reports.js';
 export function createApp({ db, frontend, clock = () => new Date(), mailer, stripe = null, settings }) {
   const app = express();
   app.disable('x-powered-by');
+  // Behind a reverse proxy, req.ip must be the visitor, or every visitor shares one set of limits.
+  if (settings?.trustProxy != null) app.set('trust proxy', settings.trustProxy);
+  // Admin texts may be long (BODY_MAX characters in each language, up to 3 bytes each);
+  // the general parser below skips a body that is already parsed.
+  app.use('/api/admin', express.json({ limit: '300kb' }));
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/health', (_req, res) => {
@@ -26,6 +32,7 @@ export function createApp({ db, frontend, clock = () => new Date(), mailer, stri
   app.use('/api', reportRoutes(db, clock, { mailer, settings }));
   app.use('/api', donationRoutes(db, clock, { stripe, settings }));
   app.use('/api', newsletterRoutes(db, clock, { mailer, settings }));
+  app.use('/api', adminRoutes(db, clock, { mailer, settings }));
 
   app.use('/api', () => {
     throw new AppError('business', 'Not found', { status: 404, code: 'not_found' });
