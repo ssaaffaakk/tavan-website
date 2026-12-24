@@ -1,0 +1,55 @@
+import express from 'express';
+import { AppError } from '../shared/errors.js';
+import { contentRoutes } from './routes/content.js';
+
+/**
+ * Builds the API and, when given, mounts the frontend (Vite or the built app).
+ * Dependencies are passed in so tests can use an in-memory database and fake
+ * mail or payment clients.
+ */
+export function createApp({ db, frontend }) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '100kb' }));
+
+  app.get('/api/health', (_req, res) => {
+    db.prepare('SELECT 1').get();
+    res.json({ status: 'ok' });
+  });
+
+  app.use('/api', contentRoutes(db));
+
+  app.use('/api', () => {
+    throw new AppError('business', 'Not found', { status: 404, code: 'not_found' });
+  });
+
+  // The frontend goes before the error handler, so its errors get the same safe JSON answer.
+  if (frontend) app.use(frontend);
+  app.use(errorHandler);
+  return app;
+}
+
+function errorHandler(err, _req, res, _next) {
+  const error = toAppError(err);
+  if (error.status >= 500) console.error(err);
+  res.status(error.status).json(error);
+}
+
+function toAppError(err) {
+  if (err instanceof AppError) return err;
+  if (err.type === 'entity.parse.failed') {
+    return new AppError('validation', 'The request body is not valid JSON', { code: 'invalid_json' });
+  }
+  if (err.type === 'entity.too.large') {
+    return new AppError('validation', 'The request body is too large', { status: 413, code: 'too_large' });
+  }
+  // Other client errors raised by Express itself, e.g. a URL that cannot be decoded.
+  if (err.status >= 400 && err.status < 500) {
+    return new AppError('validation', 'Bad request', { status: err.status, code: 'bad_request' });
+  }
+  return new AppError('transient', 'Something went wrong on our side', {
+    status: 500,
+    retryable: false,
+    code: 'internal',
+  });
+}

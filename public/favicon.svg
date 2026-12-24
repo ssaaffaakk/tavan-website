@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 920">
+  <style>g{fill:#161412;stroke:#161412}@media (prefers-color-scheme:dark){g{fill:#ece7df;stroke:#ece7df}}</style>
+  <g>
+    <circle cx="460" cy="460" r="448" fill="none" stroke-width="16"/>
+    <polygon points="356,55 173,583 238,805" stroke="none"/>
+    <polygon points="606,92 728,518 606,870" stroke="none"/>
+    <polygon points="409,42 556,84 556,239 378,239" stroke="none"/>
+    <polygon points="371,282 556,282 556,446 345,446" stroke="none"/>
+    <polygon points="338,489 556,489 556,651 312,651" stroke="none"/>
+    <polygon points="305,695 556,695 556,863 285,825" stroke="none"/>
+  </g>
+</svg>
