@@ -7,7 +7,8 @@ import { AppError } from '../shared/errors.js';
 /**
  * Sends plain-text email through SMTP when `smtp.host` is set; otherwise writes each
  * message as an .eml file to `outboxDir`, so development never sends real email.
- * `send` resolves to `{ delivery: 'email' | 'outbox' }` and rejects when sending fails.
+ * `send` resolves to `{ delivery: 'email' | 'outbox' }` and rejects when sending fails;
+ * `headers` adds header fields such as List-Unsubscribe.
  */
 export function createMailer({ from, smtp = {}, outboxDir = 'outbox' }) {
   if (smtp.host) {
@@ -21,8 +22,8 @@ export function createMailer({ from, smtp = {}, outboxDir = 'outbox' }) {
       auth: smtp.user ? { user: smtp.user, pass: smtp.pass } : undefined,
     });
     return {
-      async send({ to, subject, text }) {
-        await transport.sendMail({ from, to, subject, text });
+      async send({ to, subject, text, headers }) {
+        await transport.sendMail({ from, to, subject, text, headers });
         return { delivery: 'email' };
       },
     };
@@ -30,8 +31,8 @@ export function createMailer({ from, smtp = {}, outboxDir = 'outbox' }) {
 
   const transport = nodemailer.createTransport({ streamTransport: true, buffer: true });
   return {
-    async send({ to, subject, text }) {
-      const { message } = await transport.sendMail({ from, to, subject, text });
+    async send({ to, subject, text, headers }) {
+      const { message } = await transport.sendMail({ from, to, subject, text, headers });
       await mkdir(outboxDir, { recursive: true });
       const name = `${new Date().toISOString().replaceAll(':', '-')}-${randomBytes(3).toString('hex')}.eml`;
       await writeFile(join(outboxDir, name), message);

@@ -20,6 +20,8 @@ export function createApp({ db, frontend, clock = () => new Date(), mailer, stri
   // Admin texts may be long (BODY_MAX characters in each language, up to 3 bytes each);
   // the general parser below skips a body that is already parsed.
   app.use('/api/admin', express.json({ limit: '300kb' }));
+  // Stripe signs the exact bytes it sends, so the webhook needs the body unparsed.
+  app.use('/api/donations/webhook', express.raw({ type: '*/*', limit: '100kb' }));
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/health', (_req, res) => {

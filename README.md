@@ -176,6 +176,7 @@ Settings live in `.env` (copy `.env.example`; every value there is a placeholder
 | `COORDINATOR_EMAIL` | Booking and questionnaire emails to Tavan | |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Sending real email | Empty `SMTP_HOST`: emails go to `outbox/`. TLS is required except on port 465, which uses implicit TLS |
 | `STRIPE_SECRET_KEY` | Card donations | Only a test key (`sk_test_…`) is accepted; anything else switches card donations off |
+| `STRIPE_WEBHOOK_SECRET` | Recording donations whose donor never returns | Optional. The signing secret (`whsec_…`) of the webhook pointing at `PUBLIC_URL/api/donations/webhook` |
 | `TRUST_PROXY` | Running behind a reverse proxy | See "Running behind a proxy". Leave empty on a laptop |
 
 When something is missing, the server says so at start-up, for example
@@ -196,8 +197,15 @@ shows a note when an email went to the outbox instead of being sent.
    [Stripe's testing docs](https://docs.stripe.com/testing).
 
 Stripe sends the donor back to `/donate/thanks`; the server then asks Stripe whether the
-session is paid and only then records the donation as paid. There is no webhook, so a
-donor who closes the tab before coming back stays `pending` in the database.
+session is paid and only then records the donation as paid.
+
+A donor may close the tab before coming back. To record those donations too, add a webhook
+in the Stripe dashboard (Developers → Webhooks) pointing at
+`PUBLIC_URL/api/donations/webhook`, with the events `checkout.session.completed` and
+`checkout.session.async_payment_succeeded`, and put its signing secret in `.env` as
+`STRIPE_WEBHOOK_SECRET`. The server checks Stripe's signature on every event and refuses
+anything unsigned. Stripe can only reach a public address, so on a laptop the webhook
+stays off and the return page does the job.
 
 ## Data and privacy
 

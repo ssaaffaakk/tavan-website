@@ -92,6 +92,14 @@ export function newsletterRoutes(db, clock, { mailer, settings }) {
     res.json({ unsubscribed: true });
   });
 
+  // One-click unsubscribe (RFC 8058): mail programs POST here from the List-Unsubscribe
+  // header. Only POST counts, so link scanners that open the address unsubscribe nobody.
+  router.post('/newsletter/one-click/:token', (req, res) => {
+    const { changes } = db.prepare('DELETE FROM subscribers WHERE token = ?').run(req.params.token);
+    if (!changes) throw invalidToken();
+    res.json({ unsubscribed: true });
+  });
+
   return router;
 }
 
@@ -116,6 +124,10 @@ export async function notifySubscribers({ db, mailer, settings, post }) {
           link: `${settings.publicUrl}/${section}/${post.slug}`,
           unsubscribeLink: link(settings, 'unsubscribe', subscriber.token),
         }),
+        headers: {
+          'List-Unsubscribe': `<${settings.publicUrl}/api/newsletter/one-click/${subscriber.token}>`,
+          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+        },
       });
       sent += 1;
     } catch (error) {
