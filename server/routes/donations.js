@@ -9,6 +9,9 @@ const MAX = 5000;
 const SESSIONS_PER_HOUR = 10; // per client
 const LOOKUPS_PER_HOUR = 30; // per client; each one is a request to Stripe
 
+// Stripe events that mean a Checkout Session's money has arrived (when payment_status is 'paid').
+const PAID_EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded'];
+
 const PRODUCT_NAME = { bs: 'Donacija Udruženju Tavan', en: 'Donation to Udruženje Tavan' };
 
 export function donationRoutes(db, clock, { stripe, settings }) {
@@ -21,6 +24,9 @@ export function donationRoutes(db, clock, { stripe, settings }) {
 
   const unavailable = () =>
     new AppError('business', 'Card donations are not set up on this site.', { status: 503, code: 'donations_unavailable' });
+
+  const webhookUnavailable = () =>
+    new AppError('business', 'The Stripe webhook is not set up on this site.', { status: 503, code: 'webhook_unavailable' });
 
   const providerFailed = (error) => {
     // Stripe's messages can quote the key; log only the error code.
@@ -95,6 +101,24 @@ export function donationRoutes(db, clock, { stripe, settings }) {
       }
     }
     res.json({ donation: { amount: donation.amount_cents / 100, currency: 'BAM', status } });
+  });
+
+  // Stripe calls this when a Checkout Session finishes, so a donation is recorded as paid
+  // even when the donor closes the tab before coming back to /donate/thanks.
+  router.post('/donations/webhook', (req, res) => {
+    if (!stripe || !settings?.stripeWebhookSecret) throw webhookUnavailable();
+    let event;
+    try {
+      event = stripe.webhooks.constructEvent(req.body, req.get('stripe-signature') ?? '', settings.stripeWebhookSecret);
+    } catch (error) {
+      if (error.type !== 'StripeSignatureVerificationError') throw error;
+      throw validationError('The Stripe signature is missing or does not match.', 'invalid_signature');
+    }
+    const session = event.data.object;
+    if (PAID_EVENTS.includes(event.type) && session.payment_status === 'paid') {
+      db.prepare("UPDATE donations SET status = 'paid' WHERE stripe_session_id = ?").run(session.id);
+    }
+    res.json({ received: true });
   });
 
   return router;

@@ -163,6 +163,36 @@ describe('notifySubscribers', () => {
     expect(subscribers()).toEqual([{ email: 'amra@example.org', lang: 'bs' }]);
   });
 
+  test('gives every newsletter one-click unsubscribe headers for mail programs', async () => {
+    await subscribe('amra@example.org', 'bs');
+    sent = [];
+    await notifySubscribers({ db, mailer, settings, post });
+    const token = linkToken(sent[0], 'unsubscribe');
+    expect(sent[0].headers).toEqual({
+      'List-Unsubscribe': `<${settings.publicUrl}/api/newsletter/one-click/${token}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    });
+  });
+
+  test('unsubscribes with the one POST a mail program sends; the address then stops working', async () => {
+    await subscribe('amra@example.org', 'bs');
+    sent = [];
+    await notifySubscribers({ db, mailer, settings, post });
+    const path = `/api/newsletter/one-click/${linkToken(sent[0], 'unsubscribe')}`;
+    const res = await request(app).post(path).type('form').send('List-Unsubscribe=One-Click');
+    expect(res.status).toBe(200);
+    expect(subscribers()).toEqual([]);
+    expect((await request(app).post(path).type('form').send('List-Unsubscribe=One-Click')).status).toBe(404);
+  });
+
+  test('does not unsubscribe when the address is only opened, as link scanners do', async () => {
+    await subscribe('amra@example.org', 'bs');
+    sent = [];
+    await notifySubscribers({ db, mailer, settings, post });
+    await request(app).get(`/api/newsletter/one-click/${linkToken(sent[0], 'unsubscribe')}`);
+    expect(subscribers()).toEqual([{ email: 'amra@example.org', lang: 'bs' }]);
+  });
+
   test('keeps going when one email fails, and logs no address', async () => {
     await subscribe('amra@example.org', 'bs');
     await subscribe('ben@example.org', 'en');

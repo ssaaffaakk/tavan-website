@@ -24,6 +24,19 @@ describe('createMailer without SMTP settings', () => {
     expect(message).toMatch(/Subject: .*Potvrda termina|Subject: =\?UTF-8\?/);
   });
 
+  test('writes extra headers into the email', async () => {
+    const dir = outboxDir();
+    const mailer = createMailer({ from: 'Tavan <no-reply@example.org>', outboxDir: dir });
+    await mailer.send({
+      to: 'person@example.org',
+      subject: 'Novi tekst',
+      text: 'Dobar dan.',
+      headers: { 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+    });
+    const message = readFileSync(join(dir, readdirSync(dir)[0]), 'utf8');
+    expect(message).toContain('List-Unsubscribe-Post: List-Unsubscribe=One-Click');
+  });
+
   test('keeps every email as its own file', async () => {
     const dir = outboxDir();
     const mailer = createMailer({ from: 'no-reply@example.org', outboxDir: dir });

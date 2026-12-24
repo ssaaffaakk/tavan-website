@@ -38,6 +38,7 @@ const settings = {
   coordinatorEmail: setting('COORDINATOR_EMAIL'),
   adminPassword,
   trustProxy,
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET?.trim() || null,
 };
 const mailer = createMailer({
   from: setting('MAIL_FROM'),
@@ -52,6 +53,9 @@ if (!process.env.SMTP_HOST) console.log('SMTP_HOST is not set: emails are writte
 
 const { stripe, reason: stripeOff } = stripeFromKey(process.env.STRIPE_SECRET_KEY);
 if (stripeOff) console.log(stripeOff);
+else if (!settings.stripeWebhookSecret) {
+  console.log('STRIPE_WEBHOOK_SECRET is not set: a donation is marked paid only when the donor returns to the site.');
+}
 
 const db = openDatabase(process.env.DATABASE_PATH ?? 'data/tavan.db');
 if (seedDatabase(db).seeded) console.log('Empty database: starting content added.');
