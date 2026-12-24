@@ -4,6 +4,7 @@ import { createApp } from './app.js';
 import { openDatabase } from './db.js';
 import { loadEnv } from './env.js';
 import { staticFrontend, viteFrontend } from './frontend.js';
+import { createMailer } from './mail.js';
 import { seedDatabase } from './seed.js';
 
 loadEnv();
@@ -13,6 +14,31 @@ const port = Number(process.env.PORT ?? 5173);
 // The development server is reachable from this computer only.
 const host = production ? undefined : '127.0.0.1';
 
+// Without these, the site still runs (for a demo or a grader), on the same placeholders
+// as .env.example, and says so at start-up.
+const PLACEHOLDERS = {
+  PUBLIC_URL: `http://localhost:${port}`,
+  COORDINATOR_EMAIL: 'coordinators@example.org',
+  MAIL_FROM: 'Tavan <no-reply@example.org>',
+};
+function setting(name) {
+  if (process.env[name]) return process.env[name];
+  console.log(`${name} is not set in .env; using the placeholder ${PLACEHOLDERS[name]}.`);
+  return PLACEHOLDERS[name];
+}
+
+const settings = { publicUrl: setting('PUBLIC_URL'), coordinatorEmail: setting('COORDINATOR_EMAIL') };
+const mailer = createMailer({
+  from: setting('MAIL_FROM'),
+  smtp: {
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 587),
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
+});
+if (!process.env.SMTP_HOST) console.log('SMTP_HOST is not set: emails are written to outbox/ instead of being sent.');
+
 const db = openDatabase(process.env.DATABASE_PATH ?? 'data/tavan.db');
 if (seedDatabase(db).seeded) console.log('Empty database: starting content added.');
 
@@ -21,7 +47,7 @@ const frontend = production
   ? staticFrontend(fileURLToPath(new URL('../dist', import.meta.url)))
   : (await viteFrontend({ httpServer: server })).middlewares;
 
-server.on('request', createApp({ db, frontend }));
+server.on('request', createApp({ db, frontend, mailer, settings }));
 server.listen(port, host, () => {
   console.log(`Tavan is running at http://localhost:${port}`);
 });

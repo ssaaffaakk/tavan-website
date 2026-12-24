@@ -33,13 +33,16 @@ export async function requestJson(path, { method = 'GET', body, signal } = {}) {
 }
 
 /**
- * Loads JSON from `path` and reloads when it changes. While a new path loads,
- * the previous data stays on screen so the page does not jump.
+ * Loads JSON from `path` and reloads when it changes or `reload()` is called. While
+ * new data loads, the previous data stays on screen so the page does not jump.
+ * A null path loads nothing.
  */
 export function useApi(path) {
   const [state, setState] = useState({ path: null, data: null, error: null });
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
+    if (path === null) return undefined;
     const controller = new AbortController();
     requestJson(path, { signal: controller.signal }).then(
       (data) => setState({ path, data, error: null }),
@@ -48,7 +51,12 @@ export function useApi(path) {
       },
     );
     return () => controller.abort();
-  }, [path]);
+  }, [path, version]);
 
-  return { data: state.data, error: state.path === path ? state.error : null, loading: state.path !== path };
+  return {
+    data: state.data,
+    error: state.path === path ? state.error : null,
+    loading: state.path !== path,
+    reload: () => setVersion((v) => v + 1),
+  };
 }

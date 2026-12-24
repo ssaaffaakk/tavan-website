@@ -4,7 +4,9 @@ import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
 import { LanguageProvider } from './i18n/language.jsx';
 import Article from './pages/Article.jsx';
+import ConfirmMeeting from './pages/ConfirmMeeting.jsx';
 import Home from './pages/Home.jsx';
+import Meet from './pages/Meet.jsx';
 import NotFound from './pages/NotFound.jsx';
 import PostList from './pages/PostList.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
@@ -34,6 +36,8 @@ function Layout() {
           <Route path="/partners" element={<ProfilePage page="partners" />} />
           <Route path="/team" element={<Team />} />
           <Route path="/visit" element={<Visit />} />
+          <Route path="/meet" element={<Meet />} />
+          <Route path="/meet/confirm/:token" element={<ConfirmMeeting />} />
           <Route path="/texts" element={<PostList kind="text" />} />
           <Route path="/texts/:slug" element={<Article />} />
           <Route path="/news" element={<PostList kind="news" />} />

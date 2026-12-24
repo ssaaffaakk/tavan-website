@@ -1,0 +1,40 @@
+import { randomBytes } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import nodemailer from 'nodemailer';
+
+/**
+ * Sends plain-text email through SMTP when `smtp.host` is set; otherwise writes each
+ * message as an .eml file to `outboxDir`, so development never sends real email.
+ * `send` resolves to `{ delivery: 'email' | 'outbox' }` and rejects when sending fails.
+ */
+export function createMailer({ from, smtp = {}, outboxDir = 'outbox' }) {
+  if (smtp.host) {
+    const transport = nodemailer.createTransport({
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.port === 465,
+      // On other ports, refuse to continue without STARTTLS, so the password never
+      // travels unencrypted when the TLS offer is missing or stripped in transit.
+      requireTLS: smtp.port !== 465,
+      auth: smtp.user ? { user: smtp.user, pass: smtp.pass } : undefined,
+    });
+    return {
+      async send({ to, subject, text }) {
+        await transport.sendMail({ from, to, subject, text });
+        return { delivery: 'email' };
+      },
+    };
+  }
+
+  const transport = nodemailer.createTransport({ streamTransport: true, buffer: true });
+  return {
+    async send({ to, subject, text }) {
+      const { message } = await transport.sendMail({ from, to, subject, text });
+      await mkdir(outboxDir, { recursive: true });
+      const name = `${new Date().toISOString().replaceAll(':', '-')}-${randomBytes(3).toString('hex')}.eml`;
+      await writeFile(join(outboxDir, name), message);
+      return { delivery: 'outbox' };
+    },
+  };
+}

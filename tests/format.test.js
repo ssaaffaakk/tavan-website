@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { formatDate, paragraphs, postPath } from '../src/lib/format.js';
+import { formatDate, formatDay, paragraphs, postPath } from '../src/lib/format.js';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -35,5 +35,17 @@ describe('paragraphs', () => {
 
   test('ignores extra blank lines and surrounding space', () => {
     expect(paragraphs('\n A \n\n\n\n B \n')).toEqual(['A', 'B']);
+  });
+});
+
+describe('formatDay', () => {
+  test('names the weekday and date without the year', () => {
+    expect(formatDay('2027-01-05', 'bs')).toBe('utorak, 5. januar');
+    expect(formatDay('2027-01-05', 'en')).toBe('Tuesday 5 January');
+  });
+
+  test('gets the weekday right across months and years', () => {
+    expect(formatDay('2026-12-31', 'bs')).toBe('četvrtak, 31. decembar');
+    expect(formatDay('2027-03-01', 'en')).toBe('Monday 1 March');
   });
 });
