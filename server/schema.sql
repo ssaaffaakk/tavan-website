@@ -1,0 +1,100 @@
+PRAGMA foreign_keys = ON;
+
+-- Authored texts (prose, poetry, essays) and news share one table.
+CREATE TABLE IF NOT EXISTS posts (
+  id           INTEGER PRIMARY KEY,
+  kind         TEXT NOT NULL CHECK (kind IN ('text', 'news')),
+  slug         TEXT NOT NULL UNIQUE,
+  category     TEXT NOT NULL CHECK (category IN ('prose', 'poetry', 'essay', 'news', 'event')),
+  author       TEXT,
+  image_url    TEXT,
+  title_bs     TEXT NOT NULL,
+  title_en     TEXT NOT NULL,
+  excerpt_bs   TEXT NOT NULL,
+  excerpt_en   TEXT NOT NULL,
+  body_bs      TEXT NOT NULL,
+  body_en      TEXT NOT NULL,
+  featured     INTEGER NOT NULL DEFAULT 0 CHECK (featured IN (0, 1)),
+  published_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS projects (
+  id          INTEGER PRIMARY KEY,
+  slug        TEXT NOT NULL UNIQUE,
+  status      TEXT NOT NULL CHECK (status IN ('ongoing', 'completed')),
+  funder      TEXT,
+  years       TEXT,
+  image_url   TEXT,
+  title_bs    TEXT NOT NULL,
+  title_en    TEXT NOT NULL,
+  summary_bs  TEXT NOT NULL,
+  summary_en  TEXT NOT NULL,
+  body_bs     TEXT NOT NULL,
+  body_en     TEXT NOT NULL,
+  sort_order  INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS team_members (
+  id          INTEGER PRIMARY KEY,
+  slug        TEXT NOT NULL UNIQUE,
+  name        TEXT NOT NULL,
+  team        TEXT NOT NULL CHECK (team IN ('coordinator', 'volunteer', 'member')),
+  role_bs     TEXT NOT NULL,
+  role_en     TEXT NOT NULL,
+  bio_bs      TEXT NOT NULL,
+  bio_en      TEXT NOT NULL,
+  bookable    INTEGER NOT NULL DEFAULT 0 CHECK (bookable IN (0, 1)),
+  sort_order  INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS support_groups (
+  id              INTEGER PRIMARY KEY,
+  slug            TEXT NOT NULL UNIQUE,
+  open            INTEGER NOT NULL CHECK (open IN (0, 1)),
+  name_bs         TEXT NOT NULL,
+  name_en         TEXT NOT NULL,
+  description_bs  TEXT NOT NULL,
+  description_en  TEXT NOT NULL,
+  sort_order      INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS subscribers (
+  id          INTEGER PRIMARY KEY,
+  email       TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  lang        TEXT NOT NULL CHECK (lang IN ('bs', 'en')),
+  token       TEXT NOT NULL UNIQUE,
+  created_at  TEXT NOT NULL
+);
+
+-- One coordinator can hold one meeting per slot; the UNIQUE constraint enforces it.
+CREATE TABLE IF NOT EXISTS bookings (
+  id              INTEGER PRIMARY KEY,
+  reference       TEXT NOT NULL UNIQUE,
+  coordinator_id  INTEGER NOT NULL REFERENCES team_members (id),
+  starts_at       TEXT NOT NULL,
+  name            TEXT NOT NULL,
+  email           TEXT NOT NULL,
+  lang            TEXT NOT NULL CHECK (lang IN ('bs', 'en')),
+  interests       TEXT NOT NULL DEFAULT '[]',
+  message         TEXT,
+  created_at      TEXT NOT NULL,
+  UNIQUE (coordinator_id, starts_at)
+);
+
+-- Questionnaire scores the visitor chose to share. No answers, no identity.
+CREATE TABLE IF NOT EXISTS shared_reports (
+  id          INTEGER PRIMARY KEY,
+  booking_id  INTEGER NOT NULL REFERENCES bookings (id),
+  results     TEXT NOT NULL,
+  delivery    TEXT NOT NULL CHECK (delivery IN ('email', 'outbox')),
+  created_at  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS donations (
+  id                 INTEGER PRIMARY KEY,
+  stripe_session_id  TEXT NOT NULL UNIQUE,
+  amount_cents       INTEGER NOT NULL CHECK (amount_cents > 0),
+  currency           TEXT NOT NULL,
+  status             TEXT NOT NULL CHECK (status IN ('pending', 'paid')),
+  created_at         TEXT NOT NULL
+);

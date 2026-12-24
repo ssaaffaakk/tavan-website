@@ -17,8 +17,12 @@ from Sarajevo. Built with React (JSX), Tailwind CSS, Express and SQLite.
 | `npm install` | Install dependencies |
 | `npm test` | Run the unit and API tests (Vitest) |
 | `npm run lint` | Lint all JavaScript and JSX (ESLint) |
+| `npm run seed` | Fill an empty database (`DATABASE_PATH`, default `data/tavan.db`) with starting content; a database that already has content is left alone |
 
-Run, build and seed commands are added as those parts land.
+Run and build commands are added as those parts land.
+
+The starting content comes from Tavan's organisation profile. The three texts are
+examples, and news dates and volunteer entries are placeholders.
 
 ## Project layout
 
