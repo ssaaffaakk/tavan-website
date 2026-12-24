@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import nodemailer from 'nodemailer';
+import { AppError } from '../shared/errors.js';
 
 /**
  * Sends plain-text email through SMTP when `smtp.host` is set; otherwise writes each
@@ -38,3 +39,9 @@ export function createMailer({ from, smtp = {}, outboxDir = 'outbox' }) {
     },
   };
 }
+
+/** What to log about a failed email: never the message text, which can hold an address. */
+export const mailErrorDetails = (reference, error) => ({ reference, code: error.code, responseCode: error.responseCode });
+
+export const mailFailed = () =>
+  new AppError('transient', 'The email could not be sent. Please try again in a moment.', { code: 'mail_failed' });

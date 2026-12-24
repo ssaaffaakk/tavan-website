@@ -2,6 +2,7 @@ import express from 'express';
 import { AppError } from '../shared/errors.js';
 import { bookingRoutes } from './routes/bookings.js';
 import { contentRoutes } from './routes/content.js';
+import { reportRoutes } from './routes/reports.js';
 
 /**
  * Builds the API and, when given, mounts the frontend (Vite or the built app).
@@ -20,6 +21,7 @@ export function createApp({ db, frontend, clock = () => new Date(), mailer, sett
 
   app.use('/api', contentRoutes(db));
   app.use('/api', bookingRoutes(db, clock, { mailer, settings }));
+  app.use('/api', reportRoutes(db, clock, { mailer, settings }));
 
   app.use('/api', () => {
     throw new AppError('business', 'Not found', { status: 404, code: 'not_found' });

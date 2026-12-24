@@ -40,6 +40,13 @@ export default function ConfirmMeeting() {
         <>
           <h1 className="mt-4 font-display text-5xl leading-tight">{t('confirm.done.title')}</h1>
           <BookingSummary {...booking} />
+          <Link
+            to="/check-in"
+            state={{ reference: booking.reference }}
+            className="mt-8 inline-block border-b border-accent pb-1 font-serif text-lg text-accent"
+          >
+            {t('confirm.checkIn')} →
+          </Link>
           <p className="mt-8 font-serif text-lg leading-relaxed">{t('meet.done.body')}</p>
           <p className="mt-3 font-serif text-lg">
             <a href={`mailto:${EMAIL}`} className="text-accent underline underline-offset-4">

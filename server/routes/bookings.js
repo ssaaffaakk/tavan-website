@@ -1,9 +1,10 @@
 import { randomBytes } from 'node:crypto';
-import { isIPv6 } from 'node:net';
 import express from 'express';
 import { AppError, validationError } from '../../shared/errors.js';
 import { bookingsPausedEmail, confirmationEmail, coordinatorEmail } from '../emails.js';
+import { HOUR_MS, clientKey, recentEvents } from '../lib/limits.js';
 import { isBookableSlot, listSlots, sarajevoNow } from '../lib/slots.js';
+import { mailErrorDetails, mailFailed } from '../mail.js';
 import { languageOf } from './content.js';
 
 /** How far ahead visitors can book, in calendar days. */
@@ -17,67 +18,19 @@ const HOLD_MS = 2 * 60 * 60 * 1000;
 const EMAIL_PATTERN = /^[^\s@,;:<>"()[\]\\]+@[^\s@,;:<>"()[\]\\]+\.[^\s@,;:<>"()[\]\\]+$/;
 const CONTROL_CHARACTER = /\p{Cc}/u;
 
-// Limits that keep a script from filling the calendar. Per-email rules wait for
-// email confirmation (#3): refusing a known email would reveal that the person booked.
+// Limits that keep a script from filling the calendar. The one-meeting-per-email rule is
+// checked at confirmation, where it reveals nothing to anyone but the address's owner.
 const ATTEMPTS_PER_HOUR = 10; // per client
 const BOOKINGS_PER_CLIENT_PER_DAY = 2; // so one client cannot use up the site-wide limit
 // Site-wide; counts the hours the calendar actually loses: bookings confirmed in the last
 // 24 hours plus holds still running. An expired hold takes no hour, so it no longer counts.
 const BOOKINGS_PER_DAY = 20;
-const TRACKED_CLIENTS = 10_000;
-const HOUR_MS = 60 * 60 * 1000;
-
-/**
- * Who is counted as one client: an IPv4 address (also when IPv4-mapped), or a whole
- * IPv6 /64 network, because one household or server usually gets a whole /64.
- */
-export function clientKey(ip = '') {
-  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
-  if (mapped) return mapped[1];
-  if (!isIPv6(ip)) return ip;
-  const [head, tail] = ip.split('::');
-  const left = head ? head.split(':') : [];
-  const right = tail ? tail.split(':') : [];
-  const groups = tail === undefined ? left : [...left, ...Array(8 - left.length - right.length).fill('0'), ...right];
-  return `${groups.slice(0, 4).map((group) => parseInt(group, 16).toString(16)).join(':')}::/64`;
-}
-
-/** What to log about a failed email: never the message text, which can hold an address. */
-const mailErrorDetails = (reference, error) => ({ reference, code: error.code, responseCode: error.responseCode });
-
-const mailFailed = () =>
-  new AppError('transient', 'The email could not be sent. Please try again in a moment.', { code: 'mail_failed' });
 
 const invalidToken = () =>
   new AppError('business', 'This link has expired or has already been used.', { status: 404, code: 'invalid_token' });
 
 const tooMany = () =>
   new AppError('transient', 'Too many booking attempts. Please try again later.', { status: 429, code: 'rate_limited' });
-
-/**
- * Remembers when each client did something, for the last `windowMs`, in memory;
- * enough for a single server process. At most TRACKED_CLIENTS are kept.
- */
-function recentEvents(windowMs) {
-  const events = new Map();
-  return {
-    count(key, now) {
-      return (events.get(key) ?? []).filter((time) => time > now - windowMs).length;
-    },
-    add(key, now) {
-      const recent = (events.get(key) ?? []).filter((time) => time > now - windowMs);
-      events.delete(key); // re-inserting keeps the Map ordered from least to most recently seen
-      events.set(key, [...recent, now]);
-      if (events.size > TRACKED_CLIENTS) events.delete(events.keys().next().value);
-    },
-    /** Takes back one event, for a step that was counted but did not happen. */
-    remove(key, time) {
-      const times = events.get(key) ?? [];
-      const index = times.indexOf(time);
-      if (index !== -1) times.splice(index, 1);
-    },
-  };
-}
 
 const text = (value) => (typeof value === 'string' ? value.trim() : '');
 
@@ -267,10 +220,10 @@ export function bookingRoutes(db, clock, { mailer, settings }) {
 
     // Claim the booking before the await below, so a second click or a second link for the
     // same address finds it already confirmed. Reading, checking and claiming run without a
-    // pause in between, so no other request can run in the middle.
-    db.prepare("UPDATE bookings SET status = 'confirmed', confirm_token = NULL, hold_until = NULL WHERE id = ?").run(
-      booking.id,
-    );
+    // pause in between, so no other request can run in the middle. hold_until stays set
+    // until the coordinators have been told: until then the booking can still fall back to
+    // pending, so nothing else (such as a shared report) may attach to it.
+    db.prepare("UPDATE bookings SET status = 'confirmed', confirm_token = NULL WHERE id = ?").run(booking.id);
 
     const groupName = db.prepare('SELECT name_bs FROM support_groups WHERE slug = ?');
     const groups = JSON.parse(booking.interests).map((slug) => groupName.get(slug)?.name_bs ?? slug);
@@ -298,6 +251,7 @@ export function bookingRoutes(db, clock, { mailer, settings }) {
       console.error('Coordinator booking email failed:', mailErrorDetails(booking.reference, error));
       throw mailFailed();
     }
+    db.prepare('UPDATE bookings SET hold_until = NULL WHERE id = ?').run(booking.id);
 
     res.json({
       booking: { reference: booking.reference, startsAt: booking.starts_at, coordinator: booking.coordinator, status: 'confirmed' },

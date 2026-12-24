@@ -99,3 +99,37 @@ export function bookingsPausedEmail({ limit }) {
     ].join('\n'),
   };
 }
+
+const BAND_NAMES = {
+  minimal: 'minimalni',
+  mild: 'blagi',
+  moderate: 'umjereni',
+  moderately_severe: 'umjereno teški',
+  severe: 'teški',
+};
+
+/**
+ * To the coordinators, when a visitor shares questionnaire scores before their meeting.
+ * Only the meeting time identifies it: no name, address or booking reference.
+ */
+export function reportEmail({ startsAt, coordinator, results }) {
+  const when = meetingTime(startsAt, 'bs');
+  const lines = results.map((result) => {
+    const band = result.band ? `, ${BAND_NAMES[result.band]} raspon` : ' (bez raspona; viši rezultat znači bolje blagostanje)';
+    return `${result.name}: ${result.total} od ${result.max}${band}`;
+  });
+  const selfHarm = results.some((result) => result.selfHarm)
+    ? ['', 'PHQ-9, pitanje 9 (misli o samopovređivanju): odgovor veći od nule. Molimo da ovo pitate na razgovoru.']
+    : [];
+  return {
+    subject: `Upitnici prije razgovora: ${when}`,
+    text: [
+      `Posjetilac s terminom ${when} (${coordinator}) podijelio je rezultate upitnika.`,
+      '',
+      ...lines,
+      ...selfHarm,
+      '',
+      'Rezultati upitnika nisu dijagnoza; služe kao polazna tačka za razgovor.',
+    ].join('\n'),
+  };
+}

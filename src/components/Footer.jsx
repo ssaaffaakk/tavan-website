@@ -6,7 +6,7 @@ import { mainLinks, tavanLinks } from './navigation.js';
 
 export default function Footer() {
   const { t } = useLanguage();
-  const links = [...tavanLinks, ...mainLinks, { to: '/meet', label: 'action.book' }, { to: '/donate', label: 'action.donate' }];
+  const links = [...tavanLinks, ...mainLinks, { to: '/meet', label: 'action.book' }, { to: '/check-in', label: 'check.label' }, { to: '/donate', label: 'action.donate' }];
 
   return (
     <footer className="mt-24 border-t border-rule bg-band">
