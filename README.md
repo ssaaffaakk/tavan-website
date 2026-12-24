@@ -4,44 +4,77 @@
 
 # Tavan
 
-**Website of Udruženje Tavan, a psychosocial research, education and support association
-from Sarajevo.**
+**The website of Udruženje Tavan, a psychosocial research, education and support
+association in Sarajevo.**
 
-Members' writing, projects, meetings with a coordinator, optional wellbeing questionnaires,
-donations and a newsletter, in Bosnian and English, with a light and a dark theme.
+Read members' poems and stories, follow Tavan's projects, book a first meeting with a
+coordinator, try optional wellbeing questionnaires, donate, and get the newsletter.
+In Bosnian and English, light or dark.
 
 [![CI](https://github.com/ssaaffaakk/tavan-website/actions/workflows/ci.yml/badge.svg)](https://github.com/ssaaffaakk/tavan-website/actions/workflows/ci.yml)
 ![Node 24](https://img.shields.io/badge/node-24-5fa04e)
 ![React 19](https://img.shields.io/badge/react-19-61dafb)
+![SQLite](https://img.shields.io/badge/database-SQLite-0f80cc)
 
-[Highlights](#highlights) · [Quick start](#quick-start) · [Architecture](#architecture) ·
-[Configuration](#configuration) · [Data and privacy](#data-and-privacy) · [Tests and CI](#tests-and-ci)
+[Try it](#try-it-in-two-minutes) · [Tour](#a-quick-tour) · [The brief](#how-the-brief-is-covered) ·
+[Architecture](#architecture) · [Configuration](#configuration) · [Privacy](#data-and-privacy) ·
+[Tests](#tests-and-ci)
 
 </div>
 
-![Home page in the light theme](docs/screenshots/home-light.jpg)
+![The home page: featured posts as a mosaic of photos and artworks](docs/screenshots/home-light.jpg)
 
-## Highlights
+## In one minute
+
+Tavan brings together people with lived experience of psychosocial difficulties and
+professionals. Its weekly groups (self-help, family members, literature, calligraphy,
+tai chi) are free for every member. The site has three jobs, taken from the project brief:
+
+| | The site lets people… |
+|---|---|
+| **Communicate** | learn who Tavan is, what it does and how to join |
+| **Express** | read prose, poetry and essays by members, in a calm, minimalist layout |
+| **Organise** | book a one-hour meeting with a coordinator, and decide what to share before it |
+
+The look follows [Novi Plamen](https://www.noviplamen.net), the reference the client chose:
+black, white and dark brown, from Tavan's logo, with a home page that mixes large photo
+tiles, image cards, short news and a big newsletter band.
+
+## Try it in two minutes
+
+You need [Node.js 24](https://nodejs.org) or newer. The database is Node's built-in
+`node:sqlite`, so there is nothing to compile.
+
+```bash
+npm install
+npm run dev              # open http://localhost:5173
+```
+
+That is all. On first start the site creates `data/tavan.db` and fills it with content
+from Tavan's organisation profile and demo photos. It runs fully on a laptop:
+
+- **Emails** are saved as files in `outbox/` instead of being sent, so you can book a
+  meeting and open the confirmation email there.
+- **Card donations** stay off until you add a Stripe *test* key (see [Configuration](#configuration)).
+- **The admin page** (`/admin`) turns on when you set an `ADMIN_PASSWORD` of 12 or more
+  characters in `.env`: `cp .env.example .env`, then edit it.
+
+## A quick tour
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-**An editorial home page.** Inspired by [Novi Plamen](https://www.noviplamen.net):
-a mosaic of featured posts, members' texts, short news, ongoing projects and the
-newsletter, in black, white and dark brown.
+**Reading.** Featured posts, members' texts, short news and projects, each shown in its
+own way so the home page never feels like a plain list.
 
-**Two languages, two themes.** The public site and the emails to visitors exist in Bosnian
-and English.
-The dark theme follows the system setting until the visitor picks one, without a flash on
-load.
-
-**Members' writing.** Poetry, prose and essays get a calm reading layout.
+![Members' texts and short news in the dark theme](docs/screenshots/home-dark.jpg)
 
 </td>
 <td width="50%" valign="top">
 
-![Home page in the dark theme](docs/screenshots/home-dark.jpg)
+**One article.** Title and excerpt on the left, the picture on the right, then the text,
+and a quiet reminder about donations at the end.
 
 ![A member's poem](docs/screenshots/article.jpg)
 
@@ -50,93 +83,108 @@ load.
 <tr>
 <td valign="top">
 
-![Choosing a day and an hour on a phone](docs/screenshots/meet-phone.jpg)
+**Groups.** Every support group with its picture, whether it is open, and what it does.
+
+![The support groups, each with a picture](docs/screenshots/work-groups.jpg)
 
 </td>
 <td valign="top">
 
-**Book a meeting with a coordinator.** One hour, weekdays 9:00 to 17:00, Sarajevo time.
-Free hours only, never who booked. The slot is held for two hours until the visitor
-confirms it through the emailed link, and both sides get an email.
-
-**Built against abuse.** At most two bookings per visitor a day and a daily cap for
-the whole site. When the cap is reached, the coordinators are told by email.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-**Optional questionnaires.** GAD-7 (anxiety), PHQ-9 (mood) and WEMWBS (wellbeing),
-one question at a time, with plain-language feedback.
-
-**The visitor decides.** Answers never leave the browser unless the visitor shares
-them with the coordinators of their meeting. Even then the server stores only the scores,
-never the answers. Discarding them takes one click.
-
-</td>
-<td valign="top">
-
-![A questionnaire on a phone](docs/screenshots/check-in-phone.jpg)
-
-</td>
-</tr>
-<tr>
-<td valign="top">
+**Donations in KM.** 10, 20 or 50 KM or any amount from 5 to 5000 KM, paid on Stripe's
+own page. The site never sees card details.
 
 ![Choosing a donation amount](docs/screenshots/donate.jpg)
-
-</td>
-<td valign="top">
-
-**Donations in KM.** 10, 20 or 50 KM or any amount from 5 to 5000 KM, paid through
-Stripe Checkout (test mode). The site never sees card details.
-
-**Newsletter with double opt-in.** The visitor confirms by email, and every newsletter
-has an unsubscribe link, plus a one-click unsubscribe header that mail programs show
-as their own button. The signup form gives the same answer for new and existing
-addresses, so it can't be used to check who is subscribed.
-
-**A small admin page for Tavan.** Write texts, news and projects in both languages,
-send a post to subscribers, and see upcoming meetings and shared results. Form errors
-name the field and the rule in the page's language.
 
 </td>
 </tr>
 </table>
 
-<p align="center">
-<img src="docs/screenshots/home-phone.jpg" alt="Home page on a phone" width="300">
-</p>
+<table>
+<tr>
+<td width="33%" valign="top">
 
-## Quick start
+![The home page on a phone](docs/screenshots/home-phone.jpg)
 
-Requirements: Node.js 24 or newer (the site uses the built-in `node:sqlite` module, so
-there is no native build step).
+**On a phone,** the mosaic becomes one column and the menu folds away.
 
-```bash
-npm install
-cp .env.example .env     # then edit .env, see "Configuration"
-npm run dev              # http://localhost:5173
-```
+</td>
+<td width="33%" valign="top">
 
-On first start the database `data/tavan.db` is created and filled with starting content
-from Tavan's organisation profile. Without any further setup the site works fully on a
-laptop: emails are written to `outbox/` instead of being sent, and card donations are
-switched off until a Stripe test key is set.
+![Choosing a day and an hour on a phone](docs/screenshots/meet-phone.jpg)
 
-## What the site does
+**Booking:** pick a coordinator, a weekday and a free hour between 9:00 and 17:00.
+
+</td>
+<td width="33%" valign="top">
+
+![A questionnaire on a phone](docs/screenshots/check-in-phone.jpg)
+
+**Questionnaires,** one question at a time, with short feedback at the end.
+
+</td>
+</tr>
+</table>
+
+### A visitor's journey
+
+1. **Reads** about Tavan, its groups and its members' writing, in Bosnian or English.
+2. **Books** a one-hour meeting on `/meet`. The hour is held for them, and they get an
+   email with a confirmation link.
+3. **Confirms** with that link. Holds end after two hours, or when the meeting starts if
+   that is sooner, so an unconfirmed hour goes back to the calendar by itself. The
+   coordinators then get an email with the visitor's details and the groups they ticked.
+4. **Optionally** fills in a questionnaire on `/check-in`. The answers stay in the browser.
+5. **Decides:** share the scores with the coordinators before the meeting, or discard
+   them. Shared scores reach the coordinators with the meeting time only, never the
+   visitor's name or email.
+
+## How the brief is covered
+
+| The brief asks for | Where it is |
+|---|---|
+| Information about Tavan, from its profile | `/about`, `/work`, `/partners`, `/team`, `/visit` (map and directions); text in [`src/content/profile.js`](src/content/profile.js) |
+| Minimal design in black, white and dark brown | Colour tokens in [`src/index.css`](src/index.css), light and dark theme |
+| Members' prose, poetry and other texts | `/texts`, with three short example texts in [`server/seed-data.js`](server/seed-data.js) |
+| Ongoing and completed projects | `/projects` and one page per project |
+| An optional newsletter | Signup on the home page, confirmed by email; the admin sends a post to all subscribers |
+| A scheduler for one one-hour meeting, working days 9:00–17:00 | `/meet`; slots in [`server/lib/slots.js`](server/lib/slots.js), booking rules in [`server/routes/bookings.js`](server/routes/bookings.js) |
+| Optional anxiety, depression and wellbeing questionnaires with short feedback | `/check-in`; scoring in [`shared/questionnaires.js`](shared/questionnaires.js). GAD-7 and PHQ-9 replace the Beck inventories (BAI, BDI-II), which are licensed by Pearson; WEMWBS as asked |
+| Share the results with the coordinators, or discard them, without revealing who it is | Share or discard on `/check-in`; the email shows the meeting time and scores only ([`server/routes/reports.js`](server/routes/reports.js)) |
+| Donations, in the style of Novi Plamen | `/donate`, a letter-style page with suggested amounts (Stripe Checkout, test mode) |
+| Bosnian and English, light and dark | Switches in the top bar; every string in [`src/i18n/dictionary.js`](src/i18n/dictionary.js) |
+| An informative home page that already shows texts and projects | `/` |
+| Smooth animations | Fade-ins as sections scroll into view ([`src/components/Reveal.jsx`](src/components/Reveal.jsx)); off when the system asks for reduced motion |
+| React, Tailwind CSS, JSX and SQLite, runnable on a laptop | See [Try it](#try-it-in-two-minutes) and [Architecture](#architecture) |
+
+## Pages
 
 | Page | What visitors can do |
 |---|---|
 | `/` | Read the newest texts by members, short news and ongoing projects; sign up for the newsletter |
-| `/about`, `/work`, `/partners`, `/team`, `/visit` | Learn about Tavan (text from the organisation profile); `/visit` shows the address on a map with a link to Google Maps |
+| `/about`, `/work`, `/partners`, `/team`, `/visit` | Learn about Tavan; `/visit` shows the address on a map with a link to Google Maps |
 | `/projects` | Ongoing and completed projects |
 | `/texts`, `/news` | Members' texts (prose, poetry, essays) and news |
-| `/meet` | Book one one-hour meeting with a coordinator, weekdays 9:00 to 17:00 (Sarajevo time); the booking is held for two hours until confirmed through the emailed link |
-| `/check-in` | Optional questionnaires (GAD-7, PHQ-9, WEMWBS) with short feedback. Answers stay in the browser; the visitor can share the scores with the coordinators of their meeting, or discard them |
+| `/meet` | Book one one-hour meeting with a coordinator, weekdays 9:00 to 17:00 (Sarajevo time), confirmed through the emailed link |
+| `/check-in` | Optional questionnaires (GAD-7, PHQ-9, WEMWBS) with short feedback; share the scores with the coordinators of your meeting, or discard them |
 | `/donate` | Donate 10, 20, 50 KM or another amount from 5 to 5000 KM by card (Stripe Checkout) |
-| `/admin` | For Tavan: write texts, news and projects in both languages, send a post to newsletter subscribers, see upcoming meetings and shared questionnaire results |
+| `/admin` | For Tavan: write texts, news and projects in both languages, send a post to subscribers, see upcoming meetings and shared questionnaire results |
+
+## Built to be safe
+
+- **Fair booking.** At most two bookings per visitor a day and a daily cap for the whole
+  site; when the cap is reached, the coordinators get an email. The calendar shows free
+  hours only, never who booked.
+- **No hidden tracking of answers.** Questionnaire answers never leave the browser unless
+  the visitor shares them, and then the server keeps only the scores.
+- **Safety first.** Any answer above zero on PHQ-9 question 9 (thoughts of self-harm)
+  shows a support message with emergency numbers and Tavan's contacts, and flags the
+  coordinators' email.
+- **Private by default.** The newsletter form gives the same answer for new and existing
+  addresses, so nobody can check who is subscribed. Every newsletter has an unsubscribe
+  link and a one-click unsubscribe header.
+- **Hardened server.** Security headers on every response, limits on request size and on
+  repeated attempts, an `HttpOnly`, `SameSite=Strict` admin cookie, and every SQL value
+  passed as a parameter.
 
 ## Architecture
 
@@ -164,6 +212,9 @@ flowchart LR
 Questionnaire scoring lives in `shared/` and runs in both the browser (instant feedback)
 and the server (it recalculates shared scores instead of trusting the browser).
 
+Every API error has the same shape: `{ "error": { "category", "code", "message",
+"retryable" } }`, with category `validation`, `permission`, `business` or `transient`.
+
 ## Configuration
 
 Settings live in `.env` (copy `.env.example`; every value there is a placeholder).
@@ -179,7 +230,7 @@ Settings live in `.env` (copy `.env.example`; every value there is a placeholder
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Sending real email | Empty `SMTP_HOST`: emails go to `outbox/`. TLS is required except on port 465, which uses implicit TLS |
 | `STRIPE_SECRET_KEY` | Card donations | Only a test key (`sk_test_…`) is accepted; anything else switches card donations off |
 | `STRIPE_WEBHOOK_SECRET` | Recording donations whose donor never returns | Optional. The signing secret (`whsec_…`) of the webhook pointing at `PUBLIC_URL/api/donations/webhook` |
-| `TRUST_PROXY` | Running behind a reverse proxy | See "Running behind a proxy". Leave empty on a laptop |
+| `TRUST_PROXY` | Running behind a reverse proxy | See [Running behind a proxy](#running-behind-a-proxy). Leave empty on a laptop |
 
 When something is missing, the server says so at start-up, for example
 `STRIPE_SECRET_KEY is not set: card donations are off.`
@@ -282,9 +333,6 @@ tests/           Vitest tests
 docs/            Design notes, client reference material, README screenshots
 ```
 
-Every API error has the same shape: `{ "error": { "category", "code", "message",
-"retryable" } }`, with category `validation`, `permission`, `business` or `transient`.
-
 ## Still needed from Tavan
 
 These are marked as placeholders on the site (tracked in issue #12):
@@ -294,8 +342,8 @@ These are marked as placeholders on the site (tracked in issue #12):
   `public/images/demo/`: two photos from Općina Centar's report on Tavan's Mad Balkans
   workshop (March 2025), seven members' artworks from Tavan's catalogue „Naši identiteti“
   (2024), five photos from Tavan's Facebook page and four images from its Instagram, all
-  without participants' faces. They
-  are there for showing the site to Tavan; `server/seed-data.js` names the source of each
+  without participants' faces. They are there for showing the site to Tavan;
+  `server/seed-data.js` names the source of each
 - Confirmation of the emergency numbers on the questionnaire page (124 ambulance, 122
   police, 123 fire) and of any support line Tavan wants to list
 - Validated Bosnian translations of GAD-7, PHQ-9 and WEMWBS, and registration for WEMWBS
