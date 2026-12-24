@@ -2,10 +2,11 @@ import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
 import { openDatabase } from './db.js';
-import { loadEnv } from './env.js';
+import { loadEnv, trustProxyFrom } from './env.js';
 import { staticFrontend, viteFrontend } from './frontend.js';
 import { createMailer } from './mail.js';
 import { stripeFromKey } from './payments.js';
+import { adminPasswordFrom } from './routes/admin.js';
 import { seedDatabase } from './seed.js';
 
 loadEnv();
@@ -28,7 +29,16 @@ function setting(name) {
   return PLACEHOLDERS[name];
 }
 
-const settings = { publicUrl: setting('PUBLIC_URL'), coordinatorEmail: setting('COORDINATOR_EMAIL') };
+const { password: adminPassword, reason: adminOff } = adminPasswordFrom(process.env.ADMIN_PASSWORD);
+if (adminOff) console.log(adminOff);
+const { trustProxy, reason: proxyIgnored } = trustProxyFrom(process.env.TRUST_PROXY);
+if (proxyIgnored) console.log(proxyIgnored);
+const settings = {
+  publicUrl: setting('PUBLIC_URL'),
+  coordinatorEmail: setting('COORDINATOR_EMAIL'),
+  adminPassword,
+  trustProxy,
+};
 const mailer = createMailer({
   from: setting('MAIL_FROM'),
   smtp: {
