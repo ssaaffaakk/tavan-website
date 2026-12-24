@@ -94,6 +94,8 @@ CREATE TABLE IF NOT EXISTS shared_reports (
   delivery    TEXT NOT NULL CHECK (delivery IN ('email', 'outbox')),
   created_at  TEXT NOT NULL
 );
+-- One report per meeting.
+CREATE UNIQUE INDEX IF NOT EXISTS shared_reports_booking ON shared_reports (booking_id);
 
 CREATE TABLE IF NOT EXISTS donations (
   id                 INTEGER PRIMARY KEY,

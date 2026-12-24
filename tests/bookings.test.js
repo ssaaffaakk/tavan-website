@@ -3,7 +3,7 @@ import { inspect } from 'node:util';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { createApp } from '../server/app.js';
 import { openDatabase } from '../server/db.js';
-import { clientKey } from '../server/routes/bookings.js';
+import { clientKey } from '../server/lib/limits.js';
 import { seedDatabase } from '../server/seed.js';
 
 // Monday 4 January 2027, 10:30 in Sarajevo (UTC+1): today's 09:00 and 10:00 have started.
@@ -15,7 +15,7 @@ let db;
 let now;
 let sent; // emails the app sent, in order
 let tried; // every email the app tried to send, sent or not
-let mailFails;
+let mailFails; // true, or a function that picks which messages fail
 let mailDelay; // ms; lets concurrent requests interleave while an email is "sending"
 beforeEach(() => {
   db = openDatabase(':memory:');
@@ -29,7 +29,9 @@ beforeEach(() => {
     async send(message) {
       if (mailDelay) await new Promise((resolve) => setTimeout(resolve, mailDelay));
       tried.push(message);
-      if (mailFails) throw new Error(`550 mailbox unavailable: ${message.to}`);
+      if (mailFails === true || (typeof mailFails === 'function' && mailFails(message))) {
+        throw new Error(`550 mailbox unavailable: ${message.to}`);
+      }
       sent.push(message);
       return { delivery: 'outbox' };
     },
@@ -255,6 +257,24 @@ describe('POST /api/bookings/confirm', () => {
     expect(statusOf()).toBe('pending');
     mailFails = false;
     expect((await confirm(token)).status).toBe(200);
+  });
+
+  test('a booking whose confirmation is still being emailed takes no report, so a failed email leaves nothing behind', async () => {
+    const { body } = await book(valid);
+    const token = tokenOf();
+    mailDelay = 20;
+    mailFails = (message) => message.subject.startsWith('Novi razgovor');
+    const confirming = confirm(token).then((res) => res); // .then sends the request now
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const gad7 = { id: 'gad7', answers: [1, 1, 1, 1, 1, 1, 1] };
+    const shared = await request(app).post('/api/reports').send({ reference: body.booking.reference, results: [gad7] });
+    expect((await confirming).status).toBe(503);
+    expect(shared.status).toBe(404);
+
+    // The hold then runs out; releasing it must still work for everyone.
+    now = new Date(NOW.getTime() + 3 * HOUR);
+    mailFails = false;
+    expect((await request(app).get(`/api/bookings/slots?coordinator=${valid.coordinator}`)).status).toBe(200);
   });
 
   test('two clicks on one link confirm once and email the coordinators once', async () => {
