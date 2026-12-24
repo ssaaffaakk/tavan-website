@@ -1,5 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import { openDatabase, transaction } from './db.js';
+import { loadEnv } from './env.js';
 import { posts, projects, supportGroups, teamMembers } from './seed-data.js';
 
 function insertAll(db, table, rows, extra = {}) {
@@ -28,6 +29,7 @@ export function seedDatabase(db) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  loadEnv();
   const path = process.env.DATABASE_PATH ?? 'data/tavan.db';
   const { seeded } = seedDatabase(openDatabase(path));
   console.log(seeded ? `Seeded ${path}` : `${path} already has content; nothing changed`);

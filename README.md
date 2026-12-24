@@ -15,11 +15,14 @@ from Sarajevo. Built with React (JSX), Tailwind CSS, Express and SQLite.
 | Command | What it does |
 |---|---|
 | `npm install` | Install dependencies |
+| `npm run dev` | Start the site and API at http://localhost:5173 (Vite runs inside Express, one port) |
+| `npm run build` | Build the React app into `dist/` |
+| `npm start` | Serve `dist/` and the API in production mode (run `npm run build` first) |
 | `npm test` | Run the unit and API tests (Vitest) |
 | `npm run lint` | Lint all JavaScript and JSX (ESLint) |
 | `npm run seed` | Fill an empty database (`DATABASE_PATH`, default `data/tavan.db`) with starting content; a database that already has content is left alone |
 
-Run and build commands are added as those parts land.
+On first start, an empty database gets the starting content automatically.
 
 The starting content comes from Tavan's organisation profile. The three texts are
 examples, and news dates and volunteer entries are placeholders.
