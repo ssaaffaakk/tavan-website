@@ -8,6 +8,7 @@ import CheckIn from './pages/CheckIn.jsx';
 import ConfirmMeeting from './pages/ConfirmMeeting.jsx';
 import Donate from './pages/Donate.jsx';
 import DonateThanks from './pages/DonateThanks.jsx';
+import NewsletterLink from './pages/NewsletterLink.jsx';
 import Home from './pages/Home.jsx';
 import Meet from './pages/Meet.jsx';
 import NotFound from './pages/NotFound.jsx';
@@ -44,6 +45,8 @@ function Layout() {
           <Route path="/check-in" element={<CheckIn />} />
           <Route path="/donate" element={<Donate />} />
           <Route path="/donate/thanks" element={<DonateThanks />} />
+          <Route path="/newsletter/confirm/:token" element={<NewsletterLink action="confirm" />} />
+          <Route path="/newsletter/unsubscribe/:token" element={<NewsletterLink action="unsubscribe" />} />
           <Route path="/texts" element={<PostList kind="text" />} />
           <Route path="/texts/:slug" element={<Article />} />
           <Route path="/news" element={<PostList kind="news" />} />

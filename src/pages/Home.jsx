@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import Figure from '../components/Figure.jsx';
 import GroupList from '../components/GroupList.jsx';
+import NewsletterBand from '../components/NewsletterBand.jsx';
 import Reveal from '../components/Reveal.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
 import { useLanguage } from '../i18n/language.jsx';
@@ -23,6 +24,7 @@ export default function Home() {
       <ShortNews posts={data.news} />
       <ProjectsPanel projects={data.projects} />
       <GroupsAndJoin groups={data.groups} />
+      <NewsletterBand />
     </div>
   );
 }

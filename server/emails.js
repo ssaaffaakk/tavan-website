@@ -133,3 +133,79 @@ export function reportEmail({ startsAt, coordinator, results }) {
     ].join('\n'),
   };
 }
+
+const SIGNATURE = 'Udruženje Tavan, Sarajevo';
+
+export function newsletterConfirmEmail({ lang, link }) {
+  if (lang === 'en') {
+    return {
+      subject: 'Confirm your subscription to the Tavan newsletter',
+      text: [
+        'Hello,',
+        '',
+        'to receive news and new texts from Tavan, confirm your subscription here:',
+        link,
+        '',
+        'The link works for two days. If you did not sign up, ignore this email and nothing will happen.',
+        '',
+        SIGNATURE,
+      ].join('\n'),
+    };
+  }
+  return {
+    subject: 'Potvrdite prijavu na Tavanov newsletter',
+    text: [
+      'Dobar dan,',
+      '',
+      'da biste primali novosti i nove tekstove Tavana, potvrdite prijavu ovdje:',
+      link,
+      '',
+      'Link vrijedi dva dana. Ako se niste vi prijavili, zanemarite ovu poruku i ništa se neće desiti.',
+      '',
+      SIGNATURE,
+    ].join('\n'),
+  };
+}
+
+/** Sent instead of a confirmation when the address is already subscribed; only its owner reads it. */
+export function newsletterAlreadyEmail({ lang, unsubscribeLink }) {
+  if (lang === 'en') {
+    return {
+      subject: 'You are already subscribed to the Tavan newsletter',
+      text: [
+        'Hello,',
+        '',
+        'someone, probably you, tried to sign this address up for the Tavan newsletter. You are already subscribed, so nothing has changed.',
+        '',
+        'To unsubscribe, use this link:',
+        unsubscribeLink,
+        '',
+        SIGNATURE,
+      ].join('\n'),
+    };
+  }
+  return {
+    subject: 'Već ste prijavljeni na Tavanov newsletter',
+    text: [
+      'Dobar dan,',
+      '',
+      'neko, vjerovatno vi, pokušao je prijaviti ovu adresu na Tavanov newsletter. Već ste prijavljeni, pa se ništa nije promijenilo.',
+      '',
+      'Ako se želite odjaviti, koristite ovaj link:',
+      unsubscribeLink,
+      '',
+      SIGNATURE,
+    ].join('\n'),
+  };
+}
+
+export function newsletterPostEmail({ lang, title, excerpt, link, unsubscribeLink }) {
+  const [readMore, unsubscribe] =
+    lang === 'en'
+      ? ['Read it on our website:', 'You receive this email because you subscribed to the Tavan newsletter. Unsubscribe:']
+      : ['Pročitajte na našoj stranici:', 'Ovu poruku primate jer ste prijavljeni na Tavanov newsletter. Odjava:'];
+  return {
+    subject: title,
+    text: [title, '', excerpt, '', readMore, link, '', '—', unsubscribe, unsubscribeLink, '', SIGNATURE].join('\n'),
+  };
+}

@@ -15,7 +15,7 @@ const HOLD_MS = 2 * 60 * 60 * 1000;
 
 // One plain address: no characters that address lists, groups or display names use
 // (, ; : < > " ( ) [ ] \), so the address stored is the address the mail library sends to.
-const EMAIL_PATTERN = /^[^\s@,;:<>"()[\]\\]+@[^\s@,;:<>"()[\]\\]+\.[^\s@,;:<>"()[\]\\]+$/;
+export const EMAIL_PATTERN = /^[^\s@,;:<>"()[\]\\]+@[^\s@,;:<>"()[\]\\]+\.[^\s@,;:<>"()[\]\\]+$/;
 const CONTROL_CHARACTER = /\p{Cc}/u;
 
 // Limits that keep a script from filling the calendar. The one-meeting-per-email rule is
