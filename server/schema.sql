@@ -58,11 +58,22 @@ CREATE TABLE IF NOT EXISTS support_groups (
   sort_order      INTEGER NOT NULL DEFAULT 0
 );
 
+-- Confirmed newsletter readers only; `token` is their unsubscribe token.
 CREATE TABLE IF NOT EXISTS subscribers (
   id          INTEGER PRIMARY KEY,
   email       TEXT NOT NULL UNIQUE COLLATE NOCASE,
   lang        TEXT NOT NULL CHECK (lang IN ('bs', 'en')),
   token       TEXT NOT NULL UNIQUE,
+  created_at  TEXT NOT NULL
+);
+
+-- A newsletter signup waits here until its owner uses the emailed link (`token`).
+CREATE TABLE IF NOT EXISTS newsletter_signups (
+  id          INTEGER PRIMARY KEY,
+  email       TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  lang        TEXT NOT NULL CHECK (lang IN ('bs', 'en')),
+  token       TEXT NOT NULL UNIQUE,
+  expires_at  TEXT NOT NULL,
   created_at  TEXT NOT NULL
 );
 
