@@ -307,6 +307,17 @@ describe('posts', () => {
     expect(res.body).toEqual({ sent: 1, failed: 0 });
     expect(sent.at(-1)).toMatchObject({ to: 'ben@example.org', subject: 'About Tavan' });
   });
+
+  test('sent twice, reaches each subscriber only once', async () => {
+    db.prepare("INSERT INTO subscribers (email, lang, token, created_at) VALUES ('ben@example.org', 'en', 'tok', '2027-01-01')").run();
+    const cookie = await signIn();
+    const { id } = (await request(app).post('/api/admin/posts').set('Cookie', cookie).send(validPost)).body.post;
+    await request(app).post(`/api/admin/posts/${id}/notify`).set('Cookie', cookie);
+    const again = await request(app).post(`/api/admin/posts/${id}/notify`).set('Cookie', cookie);
+    expect(again.status).toBe(200);
+    expect(again.body).toEqual({ sent: 0, failed: 0 });
+    expect(sent.filter((message) => message.to === 'ben@example.org')).toHaveLength(1);
+  });
 });
 
 describe('projects', () => {
