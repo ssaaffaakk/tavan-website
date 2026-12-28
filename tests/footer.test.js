@@ -21,4 +21,8 @@ describe('footer', () => {
     expect(link).toContain('rel="noopener noreferrer"');
     expect(link).toContain('Instagram');
   });
+
+  test('links to the admin page', () => {
+    expect(html).toMatch(/<a[^>]*href="\/admin"[^>]*>[^<]*<\/a>/);
+  });
 });
