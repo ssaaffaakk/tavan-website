@@ -115,6 +115,16 @@ CREATE TABLE IF NOT EXISTS bookings (
   UNIQUE (coordinator_id, starts_at)
 );
 
+-- Recent actions per client (an IPv4 address or an IPv6 /64) for rate limits that must
+-- survive a restart. `kind` names the limit. Rows are deleted once older than 24 hours.
+CREATE TABLE IF NOT EXISTS rate_events (
+  id      INTEGER PRIMARY KEY,
+  kind    TEXT NOT NULL,
+  client  TEXT NOT NULL,
+  at      INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS rate_events_lookup ON rate_events (kind, client, at);
+
 -- Questionnaire scores the visitor chose to share. No answers, no identity.
 CREATE TABLE IF NOT EXISTS shared_reports (
   id          INTEGER PRIMARY KEY,

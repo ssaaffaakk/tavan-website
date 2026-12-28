@@ -272,6 +272,9 @@ as emails.
 - A meeting and its shared scores are deleted 30 days after the meeting date, when the
   server starts and then once a day (`server/lib/retention.js`). Donations are kept.
   `outbox/` is not cleaned up: delete old files there yourself.
+- The booking limits store the visitor's IP address (an IPv6 address only up to its /64
+  network) in the `rate_events` table, so a restart does not reset them. Rows are
+  deleted once they are older than 24 hours.
 - Two outside services see visitors' IP addresses: every page loads its fonts from Google
   Fonts (`index.html`), and the map on "How to find us" is embedded from OpenStreetMap.
 - Keep backups of the database encrypted and access to the server limited to Tavan.
