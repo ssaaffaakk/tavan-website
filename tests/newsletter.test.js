@@ -112,6 +112,14 @@ describe('signing up', () => {
     expect(sent).toHaveLength(3);
   });
 
+  test('keeps the three-a-day count in the database, so a restart does not reset it', async () => {
+    for (let i = 0; i < 3; i++) expect((await signUp('amra@example.org')).status).toBe(202);
+    app = createApp({ db, clock: () => now, mailer, settings });
+    expect((await signUp('amra@example.org')).status).toBe(429);
+    now = new Date(now.getTime() + 24 * 60 * 60 * 1000 + 1);
+    expect((await signUp('amra@example.org')).status).toBe(202);
+  });
+
   test('limits signups from one client to ten an hour', async () => {
     for (let i = 0; i < 10; i++) expect((await signUp(`person${i}@example.org`)).status).toBe(202);
     const res = await signUp('person10@example.org');

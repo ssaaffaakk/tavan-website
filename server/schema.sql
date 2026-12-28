@@ -77,6 +77,14 @@ CREATE TABLE IF NOT EXISTS newsletter_deliveries (
   PRIMARY KEY (post_id, subscriber_id)
 );
 
+-- When the signup form emailed an address, to cap emails per address per day. Kept in the
+-- database so neither a restart nor a flood of other addresses resets the count.
+CREATE TABLE IF NOT EXISTS newsletter_emails (
+  email    TEXT NOT NULL COLLATE NOCASE,
+  sent_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS newsletter_emails_email ON newsletter_emails (email, sent_at);
+
 -- A newsletter signup waits here until its owner uses the emailed link (`token`).
 CREATE TABLE IF NOT EXISTS newsletter_signups (
   id          INTEGER PRIMARY KEY,

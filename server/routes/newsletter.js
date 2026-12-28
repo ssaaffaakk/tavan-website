@@ -20,7 +20,6 @@ const invalidToken = () =>
 export function newsletterRoutes(db, clock, { mailer, settings }) {
   const router = express.Router();
   const clients = recentEvents(HOUR_MS);
-  const addresses = recentEvents(24 * HOUR_MS);
 
   // Whether or not the address is subscribed, the visitor gets the same answer and the
   // address gets one email: a confirmation link, or a note that it is already subscribed.
@@ -32,14 +31,16 @@ export function newsletterRoutes(db, clock, { mailer, settings }) {
     const lang = req.body?.lang === 'en' ? 'en' : 'bs';
     const time = clock().getTime();
     const client = clientKey(req.ip);
-    const address = email.toLowerCase();
-    if (clients.count(client, time) >= SIGNUPS_PER_HOUR || addresses.count(address, time) >= EMAILS_PER_ADDRESS_PER_DAY) {
+    const now = new Date(time).toISOString();
+    // Per address in the database, so a restart or a flood of other addresses cannot reset it.
+    db.prepare('DELETE FROM newsletter_emails WHERE sent_at <= ?').run(new Date(time - 24 * HOUR_MS).toISOString());
+    const emailsToday = db.prepare('SELECT COUNT(*) AS n FROM newsletter_emails WHERE email = ?').get(email).n; // the column ignores case
+    if (clients.count(client, time) >= SIGNUPS_PER_HOUR || emailsToday >= EMAILS_PER_ADDRESS_PER_DAY) {
       throw new AppError('transient', 'Too many attempts. Please try again later.', { status: 429, code: 'rate_limited' });
     }
     clients.add(client, time);
-    addresses.add(address, time);
+    db.prepare('INSERT INTO newsletter_emails (email, sent_at) VALUES (?, ?)').run(email, now);
 
-    const now = new Date(time).toISOString();
     db.prepare('DELETE FROM newsletter_signups WHERE expires_at <= ?').run(now);
     const subscriber = db.prepare('SELECT token FROM subscribers WHERE email = ?').get(email); // the column ignores case
 
