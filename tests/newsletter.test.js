@@ -142,6 +142,16 @@ describe('notifySubscribers', () => {
     excerpt_en: 'A short description.',
   };
 
+  // Deliveries are recorded per post, so the post must be a saved row with an id.
+  beforeEach(() => {
+    post.id = db
+      .prepare(
+        `INSERT INTO posts (kind, slug, category, title_bs, title_en, excerpt_bs, excerpt_en, body_bs, body_en, published_at)
+         VALUES (?, ?, 'essay', ?, ?, ?, ?, '', '', '2027-01-03')`,
+      )
+      .run(post.kind, post.slug, post.title_bs, post.title_en, post.excerpt_bs, post.excerpt_en).lastInsertRowid;
+  });
+
   async function subscribe(email, lang) {
     await signUp(email, lang);
     await confirm(linkToken(sent.at(-1), 'confirm'));
@@ -203,5 +213,19 @@ describe('notifySubscribers', () => {
     expect(sent.at(-1).text).toContain(`${settings.publicUrl}/news/tavan-na-tavanu`);
     expect(inspect(log.mock.calls)).not.toContain('amra@example.org');
     log.mockRestore();
+  });
+
+  test('sent again, reaches only those it missed: failed emails and new subscribers', async () => {
+    await subscribe('amra@example.org', 'bs');
+    await subscribe('ben@example.org', 'en');
+    mailFails = (message) => message.to === 'amra@example.org';
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await notifySubscribers({ db, mailer, settings, post });
+    log.mockRestore();
+    mailFails = false;
+    await subscribe('cara@example.org', 'en');
+    sent = [];
+    expect(await notifySubscribers({ db, mailer, settings, post })).toEqual({ sent: 2, failed: 0 });
+    expect(sent.map((message) => message.to)).toEqual(['amra@example.org', 'cara@example.org']);
   });
 });

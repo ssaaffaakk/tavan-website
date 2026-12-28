@@ -106,14 +106,22 @@ export function newsletterRoutes(db, clock, { mailer, settings }) {
 /**
  * Emails a post to every subscriber in their language, each with their own unsubscribe
  * link. One failed email does not stop the rest; the caller gets both counts to show.
+ * Subscribers who already got this post are left out, so sending it again (a second
+ * click, a retry after a timeout) reaches only failed emails and new subscribers.
  */
 export async function notifySubscribers({ db, mailer, settings, post }) {
   const subscribers = db.prepare('SELECT id, email, lang, token FROM subscribers ORDER BY id').all();
+  const claim = db.prepare(
+    'INSERT INTO newsletter_deliveries (post_id, subscriber_id, sent_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING',
+  );
+  const release = db.prepare('DELETE FROM newsletter_deliveries WHERE post_id = ? AND subscriber_id = ?');
   const section = post.kind === 'news' ? 'news' : 'texts';
   let sent = 0;
   let failed = 0;
   for (const subscriber of subscribers) {
     const { lang } = subscriber;
+    // Claimed before the await, so a second run at the same time skips this subscriber too.
+    if (!claim.run(post.id, subscriber.id, new Date().toISOString()).changes) continue;
     try {
       await mailer.send({
         to: subscriber.email,
@@ -131,6 +139,7 @@ export async function notifySubscribers({ db, mailer, settings, post }) {
       });
       sent += 1;
     } catch (error) {
+      release.run(post.id, subscriber.id);
       failed += 1;
       console.error('Newsletter email failed:', { subscriber: subscriber.id, ...mailErrorDetails(null, error) });
     }

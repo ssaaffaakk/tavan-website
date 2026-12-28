@@ -68,6 +68,15 @@ CREATE TABLE IF NOT EXISTS subscribers (
   created_at  TEXT NOT NULL
 );
 
+-- Which subscriber already got which post, so sending a post again reaches only those it
+-- missed. A row is claimed before the email goes out and removed if sending fails.
+CREATE TABLE IF NOT EXISTS newsletter_deliveries (
+  post_id        INTEGER NOT NULL REFERENCES posts (id) ON DELETE CASCADE,
+  subscriber_id  INTEGER NOT NULL REFERENCES subscribers (id) ON DELETE CASCADE,
+  sent_at        TEXT NOT NULL,
+  PRIMARY KEY (post_id, subscriber_id)
+);
+
 -- A newsletter signup waits here until its owner uses the emailed link (`token`).
 CREATE TABLE IF NOT EXISTS newsletter_signups (
   id          INTEGER PRIMARY KEY,
