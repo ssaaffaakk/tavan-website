@@ -112,8 +112,12 @@ export function newsletterRoutes(db, clock, { mailer, settings }) {
  */
 export async function notifySubscribers({ db, mailer, settings, post }) {
   const subscribers = db.prepare('SELECT id, email, lang, token FROM subscribers ORDER BY id').all();
+  // Claims nothing when the post was deleted or the subscriber left (or their row id now
+  // belongs to someone else) during an earlier await, so they are skipped, not an error.
   const claim = db.prepare(
-    'INSERT INTO newsletter_deliveries (post_id, subscriber_id, sent_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING',
+    `INSERT INTO newsletter_deliveries (post_id, subscriber_id, sent_at)
+     SELECT p.id, s.id, ? FROM posts p, subscribers s WHERE p.id = ? AND s.id = ? AND s.token = ?
+     ON CONFLICT DO NOTHING`,
   );
   const release = db.prepare('DELETE FROM newsletter_deliveries WHERE post_id = ? AND subscriber_id = ?');
   const section = post.kind === 'news' ? 'news' : 'texts';
@@ -122,7 +126,7 @@ export async function notifySubscribers({ db, mailer, settings, post }) {
   for (const subscriber of subscribers) {
     const { lang } = subscriber;
     // Claimed before the await, so a second run at the same time skips this subscriber too.
-    if (!claim.run(post.id, subscriber.id, new Date().toISOString()).changes) continue;
+    if (!claim.run(new Date().toISOString(), post.id, subscriber.id, subscriber.token).changes) continue;
     try {
       await mailer.send({
         to: subscriber.email,

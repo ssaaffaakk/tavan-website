@@ -236,4 +236,18 @@ describe('notifySubscribers', () => {
     expect(await notifySubscribers({ db, mailer, settings, post })).toEqual({ sent: 2, failed: 0 });
     expect(sent.map((message) => message.to)).toEqual(['amra@example.org', 'cara@example.org']);
   });
+
+  test('skips, without failing, someone who unsubscribes while the post is being sent', async () => {
+    await subscribe('amra@example.org', 'bs');
+    await subscribe('ben@example.org', 'en');
+    await subscribe('cara@example.org', 'en');
+    sent = [];
+    // While Amra's email goes out, Ben unsubscribes.
+    mailFails = (message) => {
+      if (message.to === 'amra@example.org') db.prepare("DELETE FROM subscribers WHERE email = 'ben@example.org'").run();
+      return false;
+    };
+    expect(await notifySubscribers({ db, mailer, settings, post })).toEqual({ sent: 2, failed: 0 });
+    expect(sent.map((message) => message.to)).toEqual(['amra@example.org', 'cara@example.org']);
+  });
 });
