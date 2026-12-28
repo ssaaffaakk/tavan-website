@@ -353,6 +353,37 @@ describe('limits against filling the calendar', () => {
     expect(res.body.error).toMatchObject({ category: 'transient', code: 'rate_limited', retryable: true });
   });
 
+  /** The same app on the same database, as after a server restart. */
+  function restart() {
+    app = createApp({
+      db,
+      clock: () => now,
+      mailer: { send: async () => ({ delivery: 'outbox' }) },
+      settings: { publicUrl: 'http://localhost:5173', coordinatorEmail: 'coordinators@example.org' },
+    });
+  }
+
+  test('keeps counting attempts after a restart', async () => {
+    for (let attempt = 0; attempt < 10; attempt++) await book({ ...valid, email: 'bad' });
+    restart();
+    expect((await book(valid)).status).toBe(429);
+  });
+
+  test('keeps counting a client’s bookings after a restart', async () => {
+    expect((await book(valid)).status).toBe(201);
+    expect((await book({ ...valid, startsAt: '2027-01-05T10:00' })).status).toBe(201);
+    restart();
+    expect((await book({ ...valid, startsAt: '2027-01-05T11:00' })).status).toBe(429);
+  });
+
+  test('keeps a client’s address at most 24 hours', async () => {
+    expect((await book(valid)).status).toBe(201);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM rate_events').get().n).toBe(2); // the attempt and the booking
+    now = new Date(NOW.getTime() + 24 * HOUR + 1);
+    await book({ ...valid, email: 'bad' });
+    expect(db.prepare('SELECT at FROM rate_events').all()).toEqual([{ at: now.getTime() }]);
+  });
+
   test('pauses booking after twenty new bookings in 24 hours, whatever the address', async () => {
     const coordinatorId = db.prepare("SELECT id FROM team_members WHERE slug = 'jasmina-buljic'").get().id;
     const insert = db.prepare(

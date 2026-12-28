@@ -269,6 +269,9 @@ email, but the meeting links them to a booking. `outbox/` contains the same kind
 as emails.
 
 - Both folders are in `.gitignore`. Never commit them or send them around.
+- The booking limits store the visitor's IP address (an IPv6 address only up to its /64
+  network) in the `rate_events` table, so a restart does not reset them. Rows are
+  deleted once they are older than 24 hours.
 - Two outside services see visitors' IP addresses: every page loads its fonts from Google
   Fonts (`index.html`), and the map on "How to find us" is embedded from OpenStreetMap.
 - Keep backups of the database encrypted and access to the server limited to Tavan.

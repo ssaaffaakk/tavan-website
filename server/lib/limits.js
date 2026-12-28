@@ -42,3 +42,34 @@ export function recentEvents(windowMs) {
     },
   };
 }
+
+/** No limit window may be longer: rows older than this are deleted. */
+const STORED_FOR_MS = 24 * HOUR_MS;
+
+/**
+ * Like recentEvents, but in the database's rate_events table under `kind`, so a restart
+ * or a flood of other clients cannot reset a count. Keys (client addresses) are kept at
+ * most 24 hours.
+ */
+export function storedEvents(db, kind, windowMs) {
+  if (windowMs > STORED_FOR_MS) throw new Error(`A stored limit window is at most ${STORED_FOR_MS} ms`);
+  const prune = db.prepare('DELETE FROM rate_events WHERE at <= ?');
+  const countSince = db.prepare('SELECT COUNT(*) AS n FROM rate_events WHERE kind = ? AND client = ? AND at > ?');
+  const insert = db.prepare('INSERT INTO rate_events (kind, client, at) VALUES (?, ?, ?)');
+  const removeOne = db.prepare(
+    'DELETE FROM rate_events WHERE id = (SELECT id FROM rate_events WHERE kind = ? AND client = ? AND at = ? LIMIT 1)',
+  );
+  return {
+    count(key, now) {
+      prune.run(now - STORED_FOR_MS);
+      return countSince.get(kind, key, now - windowMs).n;
+    },
+    add(key, now) {
+      insert.run(kind, key, now);
+    },
+    /** Takes back one event, for a step that was counted but did not happen. */
+    remove(key, time) {
+      removeOne.run(kind, key, time);
+    },
+  };
+}

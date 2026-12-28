@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import express from 'express';
 import { AppError, validationError } from '../../shared/errors.js';
 import { bookingsPausedEmail, confirmationEmail, coordinatorEmail } from '../emails.js';
-import { HOUR_MS, clientKey, recentEvents } from '../lib/limits.js';
+import { HOUR_MS, clientKey, storedEvents } from '../lib/limits.js';
 import { isBookableSlot, listSlots, sarajevoNow, slotStart } from '../lib/slots.js';
 import { mailErrorDetails, mailFailed } from '../mail.js';
 import { languageOf } from './content.js';
@@ -62,8 +62,9 @@ export function bookingRoutes(db, clock, { mailer, settings }) {
     }
   }
   const window = () => ({ ...sarajevoNow(clock()), days: BOOKING_DAYS });
-  const attempts = recentEvents(HOUR_MS);
-  const bookingsByClient = recentEvents(24 * HOUR_MS);
+  // In the database, so a restart does not reset them.
+  const attempts = storedEvents(db, 'booking_attempt', HOUR_MS);
+  const bookingsByClient = storedEvents(db, 'booking', 24 * HOUR_MS);
 
   function findCoordinator(slug) {
     const coordinator =
