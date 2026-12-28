@@ -58,7 +58,10 @@ export default function Footer() {
         </nav>
       </div>
       <p className="label border-t border-rule py-5 text-center font-medium text-muted">
-        © {new Date().getFullYear()} {t('footer.rights')}
+        © {new Date().getFullYear()} {t('footer.rights')} ·{' '}
+        <Link to="/admin" className="hover:text-accent">
+          {t('admin.title')}
+        </Link>
       </p>
     </footer>
   );

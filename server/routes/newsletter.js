@@ -20,7 +20,6 @@ const invalidToken = () =>
 export function newsletterRoutes(db, clock, { mailer, settings }) {
   const router = express.Router();
   const clients = recentEvents(HOUR_MS);
-  const addresses = recentEvents(24 * HOUR_MS);
 
   // Whether or not the address is subscribed, the visitor gets the same answer and the
   // address gets one email: a confirmation link, or a note that it is already subscribed.
@@ -32,14 +31,16 @@ export function newsletterRoutes(db, clock, { mailer, settings }) {
     const lang = req.body?.lang === 'en' ? 'en' : 'bs';
     const time = clock().getTime();
     const client = clientKey(req.ip);
-    const address = email.toLowerCase();
-    if (clients.count(client, time) >= SIGNUPS_PER_HOUR || addresses.count(address, time) >= EMAILS_PER_ADDRESS_PER_DAY) {
+    const now = new Date(time).toISOString();
+    // Per address in the database, so a restart or a flood of other addresses cannot reset it.
+    db.prepare('DELETE FROM newsletter_emails WHERE sent_at <= ?').run(new Date(time - 24 * HOUR_MS).toISOString());
+    const emailsToday = db.prepare('SELECT COUNT(*) AS n FROM newsletter_emails WHERE email = ?').get(email).n; // the column ignores case
+    if (clients.count(client, time) >= SIGNUPS_PER_HOUR || emailsToday >= EMAILS_PER_ADDRESS_PER_DAY) {
       throw new AppError('transient', 'Too many attempts. Please try again later.', { status: 429, code: 'rate_limited' });
     }
     clients.add(client, time);
-    addresses.add(address, time);
+    db.prepare('INSERT INTO newsletter_emails (email, sent_at) VALUES (?, ?)').run(email, now);
 
-    const now = new Date(time).toISOString();
     db.prepare('DELETE FROM newsletter_signups WHERE expires_at <= ?').run(now);
     const subscriber = db.prepare('SELECT token FROM subscribers WHERE email = ?').get(email); // the column ignores case
 
@@ -106,14 +107,26 @@ export function newsletterRoutes(db, clock, { mailer, settings }) {
 /**
  * Emails a post to every subscriber in their language, each with their own unsubscribe
  * link. One failed email does not stop the rest; the caller gets both counts to show.
+ * Subscribers who already got this post are left out, so sending it again (a second
+ * click, a retry after a timeout) reaches only failed emails and new subscribers.
  */
 export async function notifySubscribers({ db, mailer, settings, post }) {
   const subscribers = db.prepare('SELECT id, email, lang, token FROM subscribers ORDER BY id').all();
+  // Claims nothing when the post was deleted or the subscriber left (or their row id now
+  // belongs to someone else) during an earlier await, so they are skipped, not an error.
+  const claim = db.prepare(
+    `INSERT INTO newsletter_deliveries (post_id, subscriber_id, sent_at)
+     SELECT p.id, s.id, ? FROM posts p, subscribers s WHERE p.id = ? AND s.id = ? AND s.token = ?
+     ON CONFLICT DO NOTHING`,
+  );
+  const release = db.prepare('DELETE FROM newsletter_deliveries WHERE post_id = ? AND subscriber_id = ?');
   const section = post.kind === 'news' ? 'news' : 'texts';
   let sent = 0;
   let failed = 0;
   for (const subscriber of subscribers) {
     const { lang } = subscriber;
+    // Claimed before the await, so a second run at the same time skips this subscriber too.
+    if (!claim.run(new Date().toISOString(), post.id, subscriber.id, subscriber.token).changes) continue;
     try {
       await mailer.send({
         to: subscriber.email,
@@ -131,6 +144,7 @@ export async function notifySubscribers({ db, mailer, settings, post }) {
       });
       sent += 1;
     } catch (error) {
+      release.run(post.id, subscriber.id);
       failed += 1;
       console.error('Newsletter email failed:', { subscriber: subscriber.id, ...mailErrorDetails(null, error) });
     }

@@ -112,6 +112,14 @@ describe('signing up', () => {
     expect(sent).toHaveLength(3);
   });
 
+  test('keeps the three-a-day count in the database, so a restart does not reset it', async () => {
+    for (let i = 0; i < 3; i++) expect((await signUp('amra@example.org')).status).toBe(202);
+    app = createApp({ db, clock: () => now, mailer, settings });
+    expect((await signUp('amra@example.org')).status).toBe(429);
+    now = new Date(now.getTime() + 24 * 60 * 60 * 1000 + 1);
+    expect((await signUp('amra@example.org')).status).toBe(202);
+  });
+
   test('limits signups from one client to ten an hour', async () => {
     for (let i = 0; i < 10; i++) expect((await signUp(`person${i}@example.org`)).status).toBe(202);
     const res = await signUp('person10@example.org');
@@ -141,6 +149,16 @@ describe('notifySubscribers', () => {
     excerpt_bs: 'Kratak opis.',
     excerpt_en: 'A short description.',
   };
+
+  // Deliveries are recorded per post, so the post must be a saved row with an id.
+  beforeEach(() => {
+    post.id = db
+      .prepare(
+        `INSERT INTO posts (kind, slug, category, title_bs, title_en, excerpt_bs, excerpt_en, body_bs, body_en, published_at)
+         VALUES (?, ?, 'essay', ?, ?, ?, ?, '', '', '2027-01-03')`,
+      )
+      .run(post.kind, post.slug, post.title_bs, post.title_en, post.excerpt_bs, post.excerpt_en).lastInsertRowid;
+  });
 
   async function subscribe(email, lang) {
     await signUp(email, lang);
@@ -203,5 +221,33 @@ describe('notifySubscribers', () => {
     expect(sent.at(-1).text).toContain(`${settings.publicUrl}/news/tavan-na-tavanu`);
     expect(inspect(log.mock.calls)).not.toContain('amra@example.org');
     log.mockRestore();
+  });
+
+  test('sent again, reaches only those it missed: failed emails and new subscribers', async () => {
+    await subscribe('amra@example.org', 'bs');
+    await subscribe('ben@example.org', 'en');
+    mailFails = (message) => message.to === 'amra@example.org';
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await notifySubscribers({ db, mailer, settings, post });
+    log.mockRestore();
+    mailFails = false;
+    await subscribe('cara@example.org', 'en');
+    sent = [];
+    expect(await notifySubscribers({ db, mailer, settings, post })).toEqual({ sent: 2, failed: 0 });
+    expect(sent.map((message) => message.to)).toEqual(['amra@example.org', 'cara@example.org']);
+  });
+
+  test('skips, without failing, someone who unsubscribes while the post is being sent', async () => {
+    await subscribe('amra@example.org', 'bs');
+    await subscribe('ben@example.org', 'en');
+    await subscribe('cara@example.org', 'en');
+    sent = [];
+    // While Amra's email goes out, Ben unsubscribes.
+    mailFails = (message) => {
+      if (message.to === 'amra@example.org') db.prepare("DELETE FROM subscribers WHERE email = 'ben@example.org'").run();
+      return false;
+    };
+    expect(await notifySubscribers({ db, mailer, settings, post })).toEqual({ sent: 2, failed: 0 });
+    expect(sent.map((message) => message.to)).toEqual(['amra@example.org', 'cara@example.org']);
   });
 });

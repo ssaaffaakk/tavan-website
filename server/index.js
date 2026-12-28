@@ -2,6 +2,7 @@ import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
 import { openDatabase } from './db.js';
+import { RETENTION_DAYS, deleteOldData } from './lib/retention.js';
 import { loadEnv, trustProxyFrom } from './env.js';
 import { staticFrontend, viteFrontend } from './frontend.js';
 import { createMailer } from './mail.js';
@@ -59,6 +60,24 @@ else if (!settings.stripeWebhookSecret) {
 
 const db = openDatabase(process.env.DATABASE_PATH ?? 'data/tavan.db');
 if (seedDatabase(db).seeded) console.log('Empty database: starting content added.');
+
+// Meetings and shared scores are personal (and health) data: delete them RETENTION_DAYS after
+// the meeting, at start-up and then once a day. A failure at start-up stops the server; a later
+// one is logged and tried again the next day.
+function cleanUp() {
+  const { meetings, reports } = deleteOldData(db, () => new Date());
+  if (meetings || reports) {
+    console.log(`Deleted ${meetings} meeting(s) and ${reports} shared score(s) older than ${RETENTION_DAYS} days.`);
+  }
+}
+cleanUp();
+setInterval(() => {
+  try {
+    cleanUp();
+  } catch (error) {
+    console.error('Deleting old meetings failed; trying again tomorrow:', error);
+  }
+}, 24 * 60 * 60 * 1000).unref();
 
 const server = http.createServer();
 const frontend = production
