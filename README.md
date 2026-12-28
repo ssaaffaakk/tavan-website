@@ -269,6 +269,9 @@ email, but the meeting links them to a booking. `outbox/` contains the same kind
 as emails.
 
 - Both folders are in `.gitignore`. Never commit them or send them around.
+- A meeting and its shared scores are deleted 30 days after the meeting date, when the
+  server starts and then once a day (`server/lib/retention.js`). Donations are kept.
+  `outbox/` is not cleaned up: delete old files there yourself.
 - Two outside services see visitors' IP addresses: every page loads its fonts from Google
   Fonts (`index.html`), and the map on "How to find us" is embedded from OpenStreetMap.
 - Keep backups of the database encrypted and access to the server limited to Tavan.
